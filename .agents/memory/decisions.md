@@ -1,7 +1,7 @@
 ---
 type: decisions
 created: 2026-10-27T13:24:20Z
-updated: 2026-11-15T18:05:00Z
+updated: 2026-12-02T04:55:00Z
 ---
 
 # Decision log
@@ -213,3 +213,8 @@ updated: 2026-11-15T18:05:00Z
 - Context: Four CS-2 grok-test-agent turns stayed in streaming_reasoning for about 345 seconds with a unique plan and no tool call. The parent cancelled each one because no test file existed. The fourth trace ended on "The code is now considered ready."
 - Decision: One Grok-only bullet after the Subagent Watchdog bullet in base grok/agents/orchestrator.md and overlay grok/agents/grokestrator.md. Do not cancel a child in streaming_reasoning with a growing thought at the five-minute check. Cancel when phase events go idle, or when it is calling tools and still has not written the assigned file. prompts/orchestrator.md stays unchanged.
 - Consequences: The clause is installed in ~/.grok/agents. 20261114-3 is reopened because every bulk child in this session still ran as grok-4.7. The grok-build-0.1 pin is not a live catalog id. That retarget is the next unit, not this one.
+
+## 2026-12-01 — Abandon all upstream filing paths (mdu-70)
+- Context: the MDU-46 staged upstream draft (60-min question kill) and the 20261021-2 cd-prefix redirect bug-report suggestion were both gated on an explicit user instruction; the user ruled 2026-12-01 that no upstream contributions are planned and the question-kill no longer reproduces on current OpenCode.
+- Decision: delete `docs/upstream-drafts/opencode-question-60min-kill.md`, flip the MDU-46 pins to absence pins, close both filing paths as abandoned (backlog Done-abandoned phrasing per the MDU-67 vocabulary); keep the two runtime cautions standing (cd-prefixed absolute-path stdout redirects unenforceable; Hole 8 disclosure stays in docs).
+- Consequences: nothing upstream will be filed from these records; absence pins guard against accidental restoration; filing anything upstream again requires a new explicit user instruction naming the repository and the action.
