@@ -6,8 +6,9 @@ Three groups:
   (validation, summarize/format_summary surfacing, CLI) plus the parity pin
   that keeps the field out of ``REQUIRED_FIELDS``;
 * the apply-now clause pins in ``docs/brief-checklist.md``;
-* the local upstream draft in ``docs/upstream-drafts/`` (filing gate, masked
-  evidence pointer, no submission mechanics).
+* ABSENCE pins for the deleted upstream draft: ``docs/upstream-drafts/`` no
+  longer holds the draft (deleted 2026-12-01, user-ruled abandonment) and the
+  MDU-35 design doc records that abandonment instead of a live pointer.
 
 Hermetic: ``tmp_path`` for anything written, repo-doc reads for the pins, no
 network and no git state.
@@ -242,35 +243,46 @@ def test_checklist_names_every_role_template(role_heading):
 
 
 # ---------------------------------------------------------------------------
-# (c) local upstream draft pins
+# (c) upstream draft absence pins
+#
+# The draft was deleted 2026-12-01 on a user ruling that upstream filing paths
+# are closed. These pins keep it deleted; they replace the old existence,
+# banner, no-submission-mechanics and evidence-pointer pins.
 # ---------------------------------------------------------------------------
 
-FORBIDDEN_SUBMISSION_MECHANICS = [
-    "gh issue",
-    "gh pr",
-    "git remote",
-    "git push",
-    "git clone",
-    "file this issue",
-    "file it now",
-]
+UPSTREAM_DRAFTS_DIR = REPO_ROOT / "docs" / "upstream-drafts"
+DESIGN_DOC = REPO_ROOT / "docs" / "design" / "mdu-35-question-tool.md"
 
 
-def test_upstream_draft_exists():
-    assert DRAFT.is_file(), f"missing upstream draft: {DRAFT.name}"
+def test_upstream_draft_absent():
+    assert not DRAFT.exists(), (
+        "draft deleted 2026-12-01 per user ruling; do not restore — "
+        "see FEATURE_BACKLOG.md MDU-70"
+    )
 
 
-def test_upstream_draft_banner_is_at_the_top():
-    head = DRAFT.read_text(encoding="utf-8").splitlines()[:10]
-    assert any("FILING GATED" in line for line in head)
+def test_upstream_drafts_dir_absent_or_empty():
+    if not UPSTREAM_DRAFTS_DIR.exists():
+        return
+    files = [path.name for path in UPSTREAM_DRAFTS_DIR.iterdir() if path.is_file()]
+    assert not files, (
+        "docs/upstream-drafts/ must hold no drafts — upstream filing paths are "
+        f"closed (MDU-70); found {files}"
+    )
 
 
-@pytest.mark.parametrize("forbidden", FORBIDDEN_SUBMISSION_MECHANICS)
-def test_upstream_draft_has_no_submission_mechanics(forbidden):
-    text = DRAFT.read_text(encoding="utf-8").lower()
-    assert forbidden not in text
-
-
-def test_upstream_draft_cites_masked_evidence_pointer():
-    text = DRAFT.read_text(encoding="utf-8")
-    assert "runs/mdu-35-question-tool/evidence.md" in text
+def test_design_doc_records_abandonment():
+    text = DESIGN_DOC.read_text(encoding="utf-8")
+    assert "DELETED 2026-12-01" in text, (
+        "docs/design/mdu-35-question-tool.md must record the 2026-12-01 deletion"
+    )
+    live_pointers = [
+        line
+        for line in text.splitlines()
+        if "opencode-question-60min-kill.md" in line
+        and "DELETED 2026-12-01" not in line
+    ]
+    assert not live_pointers, (
+        "design doc still advertises the deleted draft as live: "
+        f"{live_pointers}"
+    )

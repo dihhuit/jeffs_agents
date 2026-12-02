@@ -213,8 +213,9 @@ overlay regenerated `build/` committed only per user policy.
 
 ## Appendix A — Upstream-issue DRAFT (text only — DO NOT FILE without explicit per-action user approval)
 
-> Standalone staging copy (maintained; this appendix is the frozen record):
-> `docs/upstream-drafts/opencode-question-60min-kill.md`.
+> Upstream draft: DELETED 2026-12-01 — abandoned per user ruling (no upstream
+> contributions planned; the kill no longer reproduces on current OpenCode).
+> This appendix remains the frozen evidence record.
 
 **Title:** Pending `question` tool call hard-killed at ~60 min with no re-prompt: turn ends `finish:"error"`, session idle `interrupted`, user must manually retry
 

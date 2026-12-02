@@ -50,6 +50,11 @@ CHECKED_LINE = (
     "- [x] id: 20261114-3 | severity: warn | target: orchestrator | kind: expensive_model_on_bulk_role | **RESOLVED 2026-11-14 (mdu-68)**"
 )
 
+# Current state in agent-improvements.md: reopened 2026-11-15 (mdu-69).
+REOPENED_LINE = (
+    "- [ ] id: 20261114-3 | severity: warn | target: orchestrator | kind: expensive_model_on_bulk_role | **REOPENED 2026-11-15 (mdu-69)**"
+)
+
 NOTE_LINE = (
     "  - note (2026-11-14, mdu-68): **RESOLVED** — shipped mechanism is the `[subagents.models]` pin for every frontmatter `grok-build-0.1` name under base `grok/agents/` and overlay `grok/agents/`, plus the Grok-only clause in `grok/agents/orchestrator.md` and overlay `grok/agents/grokestrator.md`. Not the suggestion sentence and not a spawn `model` argument: while inheritance is on, that argument is hidden. `prompts/orchestrator.md` unchanged. The pin is outside git and applies on the next grok process."
 )
@@ -265,16 +270,17 @@ def test_backlog_d6_status_line_and_heading():
     )
 
 
-def test_suggestion_20261114_3_checked_and_noted():
+# 20261114-3 was reopened 2026-11-15 (mdu-69); the mdu-68 checked-line pin is updated to the reopened state (mdu-70).
+def test_suggestion_20261114_3_reopened_state_pinned():
     text = _repo_text(IMPROVEMENTS)
-    assert _full_line_count(text, CHECKED_LINE) == 1, (
-        "agent-improvements.md is missing the D5 checked id line"
+    assert _full_line_count(text, REOPENED_LINE) == 1, (
+        "agent-improvements.md is missing the reopened 20261114-3 id line"
     )
     assert _full_line_count(text, NOTE_LINE) == 1, (
         "agent-improvements.md is missing the D5 mdu-68 note"
     )
-    assert "- [ ] id: 20261114-3" not in text, (
-        "agent-improvements.md still has an unchecked 20261114-3 id"
+    assert "- [x] id: 20261114-3" not in text, (
+        "agent-improvements.md still has the historical checked 20261114-3 id"
     )
 
 
