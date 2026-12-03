@@ -1,7 +1,7 @@
 ---
 type: project
 created: 2026-10-27T13:24:20Z
-updated: 2026-11-14T20:29:30Z
+updated: 2026-12-03T05:30:00Z
 ---
 
 # Project facts — open-agent-definitions (base agent-team repo)
@@ -161,3 +161,8 @@ updated: 2026-11-14T20:29:30Z
 - Live spawn proofs must run AFTER the final deploy (QA F1: the mdu-73 spawn passed against pre-retarget installed trees — no harm, pin-override proven, but ordering is now recorded as a standing rule).
 - Stale ~/.config/opencode/opencode.json.bak + opencode.go.json (dead-id carriers, non-live) deleted 2026-12-02 with user approval; snapshots in /tmp/opencode/mdu-73/stale-backups/.
 
+
+## 2026-12-03 (mdu-71 complete)
+- MDU-71 folded the D5 display-integrity clause byte-identically into the 3 trio coder carriers (overlays/grok/agents/ mdu-code + grok-mdu-code, overlays/prompts/ mdu-code), user-ruled both-sides scope; both thought-leadership-coach carriers are DECIDED zero-clause (pins in overlay tests/test_mdu_71_trio_fold.py, 18 cases; MDU-54 EXCLUDED_FILES updated to a decided class).
+- OpenCode store regression: message content migrated out of session_message.data.content into a new session_part table (earliest row 2026-12-01T12:51Z) — session_signals v2 text/tool extraction structurally dead 3rd consecutive run (warn 20261202-2); treat text/tool kinds as UNKNOWN on opencode and probe session_part directly when denial/tool-error evidence matters.
+- Overlay trio full-file overrides live only in overlays/ (no root grok/agents copies for mdu-code/grok-mdu-code/thought-leadership-coach); build copies are byte-equal to sources (full-file override precedence).

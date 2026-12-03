@@ -1,7 +1,7 @@
 ---
 type: decisions
 created: 2026-10-27T13:24:20Z
-updated: 2026-12-02T16:55:00Z
+updated: 2026-12-03T05:30:00Z
 ---
 
 # Decision log
@@ -223,3 +223,8 @@ updated: 2026-12-02T16:55:00Z
 - Context: xai/grok-build-0.1 ($1/$2 bulk rung) vanished from the live xAI catalogs (dead at probe 2026-12-02); the 14 ~/.grok/config.toml [subagents.models] pins and all Grok frontmatter still named it, so bulk children fell back to flagship grok-4.7 (character_generator burn; reopened suggestion 20261114-3). At the deploy gate the probe then caught 9 MORE dead base pins (opencode-go/glm-5.2, kimi-k2.7-code — the same ids that had killed two spawns earlier the same session). User ruled at design time: config.toml pins → grok-4.5, OpenCode xai entries → xai/grok-4.3 (per-action approval granted with the ruling); user approved the mid-run scope expansion for the 9 opencode-go pins → glm-5.3 / mimo-v2.6-pro.
 - Decision: retarget every live surface (frontmatter, mirrors wording, config fence semantics, registry rows commented with dated kill notes per the mdu-43 convention, validator allowlist, pi port-config + regenerated goldens, session_signals suggestion); resolve 20261114-3 only against live evidence — a one-shot Grok bulk spawn recorded effective_model_id grok-4.5 (runs/mdu-73-retarget-bulk-pin/spawn-evidence.json), config edit before commits so the record flip and its test literals landed in one cycle (20261201-1).
 - Consequences: no live pin anywhere names a dead id (QA-verified, census 0 hits in ~/.config/opencode after deleting two stale backup files with user approval); new standing rule — live spawn proofs run AFTER the final deploy (QA F1 deviation recorded); rotation-ladder lists still name the two dead opencode-go ids (follow-up MDU); new high 20261202-1 wants a session-start liveness probe of every phase model id before the first spawn. Commits: base 4895b5b, overlay c3de564.
+
+## 2026-12-03 — Trio clause fold scope ruling: both sides, coach zero-clause (mdu-71)
+- Context: the MDU-54 deferral left the overlay personal grok trio without batch clauses; the same agents exist as OpenCode-side full-file overrides with different bodies, and the recorded mandate named only the Grok trio — a genuine scope fork.
+- Decision: user ruled 2026-12-03 — fold on BOTH sides (5 files in scope), and thought-leadership-coach is a ZERO-CLAUSE profile (no D5), so the fold content is the D5 display-integrity clause into the 3 coder carriers (2 Grok-side + 1 OpenCode-side); coach carriers pinned zero-clause like research/devops in MDU-54.
+- Consequences: overlay commit 8827d6e; pins in tests/test_mdu_71_trio_fold.py (18) + MDU-54 EXCLUDED_FILES reclassified to a decided zero-clause class; QA PASS round 1, deploy 9/9 installed checks; new warn 20261202-2 (session_part store migration) recorded for the introspector-skill fix queue.
