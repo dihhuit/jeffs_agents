@@ -154,3 +154,10 @@ updated: 2026-11-14T20:29:30Z
 - Pricing (web, Nov 2026): grok-4.3 = $1.25 / $2.50 per 1M (1M ctx, cheapest live); grok-4.5 / 4.6 / 4.7 = $2 / $6 (cached: 4.5 $0.30, 4.6 / 4.7 $0.50); grok-4.7-build-fast = $4 / $12 — 2x flagship, Grok-Build-only id, excluded from Grok Build free quota; dead grok-build-0.1 was $1 / $2.
 - User rulings 2026-12-02: config.toml [subagents.models] 14 pins → grok-4.5 (per-action approval granted with the ruling); OpenCode xai entries → xai/grok-4.3 (probed exact-OK same day).
 
+## 2026-12-02 (mdu-73 complete)
+- Live pins now: Grok-side bare grok-4.5 (15 frontmatter files across both repos + 14 config.toml pins, live spawn proof effective_model_id grok-4.5 in runs/mdu-73-retarget-bulk-pin/spawn-evidence.json); OpenCode-side xai/grok-4.3 (9 model fields). Registry-listed glm-5.2 / kimi-k2.7-code died same-day → user-approved expansion retargeted 9 base pins to glm-5.3 (5) / mimo-v2.6-pro (4), both exact-OK.
+- Three registry-listed ids proved dead within one session-day (glm-5.2, kimi-k2.7-code, xai/grok-build-0.1); the only liveness gate runs at DEPLOY — new high suggestion 20261202-1 wants a session-start probe of every phase model id before the first spawn (apply-now for the next loop; unapplied definition-change recorded).
+- Rotation-list caveat: docs/fallback-ladder.md and the ladder block in the 3 orchestrator mirrors still list glm-5.2 / kimi-k2.7-code as rotation options — any rotation to them now hard-fails; follow-up MDU needed to refresh the ladder list (byte-identical 3-mirror block + docs + skill + driver).
+- Live spawn proofs must run AFTER the final deploy (QA F1: the mdu-73 spawn passed against pre-retarget installed trees — no harm, pin-override proven, but ordering is now recorded as a standing rule).
+- Stale ~/.config/opencode/opencode.json.bak + opencode.go.json (dead-id carriers, non-live) deleted 2026-12-02 with user approval; snapshots in /tmp/opencode/mdu-73/stale-backups/.
+
