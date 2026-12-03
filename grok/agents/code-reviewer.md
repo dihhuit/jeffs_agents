@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-model: grok-build-0.1
+model: grok-4.5
 description: "Strict code reviewer using Grok flagship. Gatekeeper responsible for signing off on all code changes."
 ---
 

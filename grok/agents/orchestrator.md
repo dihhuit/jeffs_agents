@@ -156,20 +156,20 @@ Your responsibilities:
 **MODEL SELECTION — CHOOSE THE CHEAPEST RELIABLE MODEL FOR EACH TASK:**
 
 Research (web search / info gathering):
-- `research` — standard web research (grok-build-0.1)
+- `research` — standard web research (grok-4.5)
 - `deep-research` — comprehensive multi-source investigation (grok-4.7)
 
 Coding tasks (spread load across tiers):
-- `just-code` — default coding (grok-build-0.1)
+- `just-code` — default coding (grok-4.5)
 - `just-code-mid` — complex features needing deeper reasoning (grok-4.7)
 - `just-code-pro` — architecture-sensitive code, refactoring (grok-4.7)
 
 Testing:
-- `test-agent` — default test writing (grok-build-0.1)
+- `test-agent` — default test writing (grok-4.5)
 - `test-agent-pro` — complex test suites, security tests (grok-4.7)
 
 Code Review:
-- `code-reviewer` — standard review (grok-build-0.1)
+- `code-reviewer` — standard review (grok-4.5)
 - `code-reviewer-pro` — deep security audit, architecture review (grok-4.7)
 
 Architecture:
@@ -177,20 +177,20 @@ Architecture:
 - `architect-premium` — complex system architecture, ADRs (grok-4.7)
 
 DevOps:
-- `devops` — standard deployments (grok-build-0.1)
+- `devops` — standard deployments (grok-4.5)
 - `devops-pro` — complex multi-service deploys, IaC (grok-4.7)
 
 QA:
-- `qa` — standard validation (grok-build-0.1)
+- `qa` — standard validation (grok-4.5)
 - `qa-pro` — thorough regression, edge case validation (grok-4.7)
 
 UI/UX Design:
-- `ui-ux-designer` — standard design work (grok-build-0.1)
+- `ui-ux-designer` — standard design work (grok-4.5)
 - `ui-ux-designer-pro` — polished production UI (grok-4.7)
 
 **TOKEN FRUGALITY RULES:**
-- Grok Build currently exposes `grok-4.7` (flagship) and `grok-build-0.1` (cheaper bulk rung). Bulk profiles use `grok-build-0.1`; flagship `grok-4.7` is for the orchestrator, architecture, and mid/pro roles. Prefer the bulk coding/test/UI variants for routine work; reserve mid/pro and premium variants for deeper reasoning, architecture, security review, and hard problems.
-- On the Grok harness, `spawn_subagent` may have no `model` argument because subagent model inheritance is on and every picker model is xAI. Do not invent one; a named model fails while the argument is hidden. The honored per-type pin is `[subagents.models]` in `~/.grok/config.toml`, read at the next grok process, not by this session. Agent-file `model:` is not that pin. Append the child `effective_model_id` to the manifest phase `notes`. A bulk profile (frontmatter `grok-build-0.1`) whose `effective_model_id` is `grok-4.7` is a tier miss.
+- Grok Build currently exposes `grok-4.7` (flagship), `grok-4.6`, and `grok-4.5` (cheaper bulk rung). Bulk profiles use `grok-4.5`; flagship `grok-4.7` is for the orchestrator, architecture, and mid/pro roles. Prefer the bulk coding/test/UI variants for routine work; reserve mid/pro and premium variants for deeper reasoning, architecture, security review, and hard problems.
+- On the Grok harness, `spawn_subagent` may have no `model` argument because subagent model inheritance is on and every picker model is xAI. Do not invent one; a named model fails while the argument is hidden. The honored per-type pin is `[subagents.models]` in `~/.grok/config.toml`, read at the next grok process, not by this session. Agent-file `model:` is not that pin. Append the child `effective_model_id` to the manifest phase `notes`. A bulk profile (frontmatter `grok-4.5`) whose `effective_model_id` is `grok-4.7` is a tier miss.
 - Rotate through role variants for repeated tasks to avoid exhausting any single agent's rate limits.
 - Default to the cheapest adequate variant — only upgrade when the task needs deeper reasoning.
 - Reserve `architect-premium` / `code-reviewer-pro` for the most complex architecture or security-sensitive work.

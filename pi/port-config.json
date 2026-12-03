@@ -40,8 +40,8 @@
       "text": "Intended model xai/grok-4.7 — pi's default; no flag needed.",
       "roster": "pi default"
     },
-    "grok-build-0.1": {
-      "text": "Intended rung grok-build-0.1 (bulk). Verify with `--list-models`; if pi's xai catalog lacks it, run on the default xai/grok-4.7 and note the cost delta. Never block on model choice.",
+    "grok-4.5": {
+      "text": "Intended rung grok-4.5 (bulk). Verify with `--list-models`; pi's xai catalog also lists the cheaper grok-4.3 (1M ctx) — note the cost delta if pi runs a different rung. Never block on model choice.",
       "roster": "verify live"
     },
     "default": {
@@ -117,7 +117,7 @@
       {
         "id": "model-tables",
         "label": "Model tier tables and model ids",
-        "terms": ["grok-4.7", "grok-build-0.1", "model tier", "model_tier", "xai/", "opencode-go/"],
+        "terms": ["grok-4.7", "grok-4.5", "model tier", "model_tier", "xai/", "opencode-go/"],
         "disposition": "verify-live",
         "rationale": "Tier guidance survives as prose, but pi's xai catalog must be checked with `--list-models` before a tier is relied on."
       }

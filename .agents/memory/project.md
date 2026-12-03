@@ -149,3 +149,8 @@ updated: 2026-11-14T20:29:30Z
 - Installed CLI is grok 1.0.77. Remote settings cache fetched 2026-11-14 (payload labeled grok_version 1.0.62) has subagent_model_inheritance_enabled true. User config has no [subagents.models] and no inheritance key. spawn_subagent in that mode has no model argument. A grok-just-code child (frontmatter grok-build-0.1) recorded effective_model_id grok-4.7. [subagents.models] pins still apply while inheritance is on. An explicit inheritance false in user config overrides the remote true on the next session start.
 - Correction (mdu-68, same day): `[subagents.models]` now pins the fourteen `grok-build-0.1` names. Inheritance stays on. The table is read at the next grok process, so this session's children still inherit `grok-4.7`.
 
+## 2026-12-02 (mdu-73 start)
+- Live census: grok CLI 1.0.77 `grok models` now lists grok-4.7 (default), grok-4.7-build-fast, grok-4.6, grok-4.5 — grok-build-0.1 is GONE (probe: Error: Model unavailable). OpenCode xai registry adds grok-4.20-0309 variants; pi xai catalog = grok-4.3 / 4.5 / 4.6 / 4.7.
+- Pricing (web, Nov 2026): grok-4.3 = $1.25 / $2.50 per 1M (1M ctx, cheapest live); grok-4.5 / 4.6 / 4.7 = $2 / $6 (cached: 4.5 $0.30, 4.6 / 4.7 $0.50); grok-4.7-build-fast = $4 / $12 — 2x flagship, Grok-Build-only id, excluded from Grok Build free quota; dead grok-build-0.1 was $1 / $2.
+- User rulings 2026-12-02: config.toml [subagents.models] 14 pins → grok-4.5 (per-action approval granted with the ruling); OpenCode xai entries → xai/grok-4.3 (probed exact-OK same day).
+

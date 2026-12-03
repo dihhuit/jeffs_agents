@@ -159,7 +159,8 @@ V2_TEXT_MISSING_NOTE = (
     "extractable text; text-based signals read zero — treat as UNKNOWN"
 )
 
-FLAGSHIP_MODELS = ("grok-4.7", "glm-5.2", "kimi-k3")
+# glm-5.2 stays for historical run data; glm-5.3 is the MDU-73 retarget.
+FLAGSHIP_MODELS = ("grok-4.7", "glm-5.2", "glm-5.3", "kimi-k3")
 BULK_AGENTS = {
     "just-code",
     "test-agent",
@@ -724,7 +725,7 @@ def _cost_signals(events: list[dict]) -> list[dict]:
                 severity="warn",
                 agent=agent,
                 evidence=f"{agent} ran on {model}, a flagship model, for a bulk role",
-                suggestion="Use grok-build-0.1 or the Go default for bulk coding, test, review, "
+                suggestion="Use grok-4.5 or the Go default for bulk coding, test, review, "
                 "QA, devops, research, and UI. Keep grok-4.7 for the orchestrator, architecture, "
                 "and mid/pro roles.",
                 apply_now=f"Next brief for this work names the cheaper agent, not {agent} on {model}.",

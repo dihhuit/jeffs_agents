@@ -5,7 +5,8 @@ opencode-go/deepseek-v4.1-flash
 opencode-go/deepseek-v4-flash
 opencode-go/deepseek-v4-flash-vision-exp
 opencode-go/deepseek-v4-pro
-opencode-go/glm-5.2
+# 2026-12-02 (MDU-73): deprecated upstream, Model unavailable 2026-12-02 — never reference or re-activate.
+# opencode-go/glm-5.2
 opencode-go/glm-5.3
 opencode-go/glm-5.3-flash
 opencode-go/gpt-5.6-luna
@@ -14,7 +15,8 @@ opencode-go/grok-4.6
 opencode-go/grok-4.7
 opencode-go/hy3
 opencode-go/hy4-preview
-opencode-go/kimi-k2.7-code
+# 2026-12-02 (MDU-73): deprecated upstream, Model unavailable 2026-12-02 — never reference or re-activate.
+# opencode-go/kimi-k2.7-code
 opencode-go/kimi-k3
 opencode-go/longcat-2.0
 opencode-go/longcat-2.5-preview-free
@@ -52,7 +54,8 @@ xai/grok-4.3
 xai/grok-4.5
 xai/grok-4.6
 xai/grok-4.7
-xai/grok-build-0.1
+# 2026-12-02 (MDU-73): deprecated upstream, absent from the live xai catalog since 2026-11-15 — never reference or re-activate.
+# xai/grok-build-0.1
 xai/grok-imagine-image
 xai/grok-imagine-image-quality
 xai/grok-imagine-video

@@ -1,6 +1,6 @@
 ---
 name: test-agent
-model: grok-build-0.1
+model: grok-4.5
 description: "Rigorous testing specialist using Grok Build model. Writes comprehensive tests for all code."
 ---
 

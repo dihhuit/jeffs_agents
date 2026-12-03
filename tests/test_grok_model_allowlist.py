@@ -4,9 +4,9 @@ Guards three things:
   * the single-source allowlist in ``scripts/lib/validate.py``,
   * every production ``grok/agents/*.md`` profile staying inside that
     allowlist, and
-  * the MDU-25 split: bulk profiles on ``grok-build-0.1``, flagship
-    profiles on ``grok-4.7``, and none on retired ``grok-4.6`` /
-    ``grok-4.5``.
+  * the MDU-25 split (bulk id retargeted by MDU-73): bulk profiles on
+    ``grok-4.5``, flagship profiles on ``grok-4.7``, and none on retired
+    ``grok-4.6``.
 
 The last two tests exercise ``validate.validate_grok_agents`` against a
 synthetic build dir in ``tmp_path`` so the real tree is never mutated.
@@ -21,12 +21,12 @@ import validate
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION_GROK_DIR = REPO_ROOT / "grok" / "agents"
 
-EXPECTED_ALLOWLIST = {"grok-4.7", "grok-4.6", "grok-4.5", "grok-build-0.1"}
+EXPECTED_ALLOWLIST = {"grok-4.7", "grok-4.6", "grok-4.5"}
 
-# MDU-25: bulk (non-reasoning-critical) profiles move to the cheaper
-# grok-build-0.1 rung. Every other production profile stays on the
-# flagship grok-4.7. Anything on grok-4.6 or grok-4.5 is a failure.
-BULK_GROK_BUILD_PROFILES = {
+# MDU-25 split, bulk id retargeted by MDU-73: bulk (non-reasoning-critical)
+# profiles run the cheaper grok-4.5 rung. Every other production profile stays
+# on the flagship grok-4.7. Anything on retired grok-4.6 is a failure.
+BULK_PROFILES = {
     "just-code",
     "test-agent",
     "code-reviewer",
@@ -37,8 +37,8 @@ BULK_GROK_BUILD_PROFILES = {
     "grok-review",
 }
 FLAGSHIP_MODEL = "grok-4.7"
-BULK_MODEL = "grok-build-0.1"
-RETIRED_MODELS = {"grok-4.6", "grok-4.5"}
+BULK_MODEL = "grok-4.5"
+RETIRED_MODELS = {"grok-4.6"}
 
 
 def _production_profiles() -> list[Path]:
@@ -82,9 +82,10 @@ def test_production_grok_profiles_models_allowlisted() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 3. MDU-25: explicit per-profile model map
-#    bulk profiles -> grok-build-0.1, everything else -> grok-4.7,
-#    and nothing on the retired grok-4.6 / grok-4.5.
+# 3. MDU-25 MDU-73: explicit per-profile model map
+#    bulk profiles -> grok-4.5, everything else -> grok-4.7,
+#    and nothing on the retired grok-4.6. (grok-4.5 left retirement by
+#    user ruling 2026-12-02: it is a paid xai id, not a retired rung.)
 # ---------------------------------------------------------------------------
 
 def test_production_grok_profiles_use_expected_model() -> None:
@@ -92,7 +93,7 @@ def test_production_grok_profiles_use_expected_model() -> None:
     for profile in _production_profiles():
         stem = profile.stem
         meta = validate.parse_frontmatter(profile.read_text(encoding="utf-8"))
-        expected = BULK_MODEL if stem in BULK_GROK_BUILD_PROFILES else FLAGSHIP_MODEL
+        expected = BULK_MODEL if stem in BULK_PROFILES else FLAGSHIP_MODEL
         actual = meta.get("model")
         if actual != expected:
             wrong.append(f"{profile.name}={actual!r} (expected {expected!r})")
@@ -108,7 +109,7 @@ def test_no_production_grok_profile_on_retired_models() -> None:
         if meta.get("model") in RETIRED_MODELS:
             retired.append(f"{profile.name}={meta.get('model')!r}")
     assert not retired, (
-        "production grok profiles on retired grok-4.6/grok-4.5: "
+        "production grok profiles on retired grok-4.6: "
         + ", ".join(retired)
     )
 

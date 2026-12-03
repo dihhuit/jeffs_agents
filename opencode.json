@@ -150,7 +150,7 @@
     "just-code-mid": {
       "mode": "subagent",
       "description": "Writes production code using mid-tier coding-optimized model. Best for complex feature implementation",
-      "model": "opencode-go/kimi-k2.7-code",
+      "model": "opencode-go/mimo-v2.6-pro",
       "color": "#16a34a",
       "system": "{file:./prompts/just-code.md}",
       "request": {
@@ -219,7 +219,7 @@
     "just-code-pro": {
       "mode": "subagent",
       "description": "Writes production code using premium model. For complex, architecture-sensitive code requiring deeper reasoning",
-      "model": "opencode-go/glm-5.2",
+      "model": "opencode-go/glm-5.3",
       "color": "#15803d",
       "system": "{file:./prompts/just-code.md}",
       "request": {
@@ -416,7 +416,7 @@
     "test-agent-pro": {
       "mode": "subagent",
       "description": "Writes tests using premium Go model. For deep coverage analysis, security tests, and complex integration scenarios",
-      "model": "opencode-go/kimi-k2.7-code",
+      "model": "opencode-go/mimo-v2.6-pro",
       "color": "#b91c1c",
       "system": "{file:./prompts/test-agent.md}",
       "permissions": [
@@ -814,7 +814,7 @@
     "code-reviewer-pro": {
       "mode": "subagent",
       "description": "Reviews code using premium Go model. For deep security audits, architecture review, and complex change validation",
-      "model": "opencode-go/glm-5.2",
+      "model": "opencode-go/glm-5.3",
       "color": "#2563eb",
       "system": "{file:./prompts/code-reviewer.md}",
       "request": {
@@ -1148,7 +1148,7 @@
     "grok-review": {
       "mode": "subagent",
       "description": "Read-only code review rung on the xAI Grok build model (MDU-25 bulk tier). Reviews diffs for quality, security, and maintainability; never edits code",
-      "model": "xai/grok-build-0.1",
+      "model": "xai/grok-4.3",
       "color": "#60a5fa",
       "system": "{file:./prompts/grok-review.md}",
       "request": {
@@ -1482,7 +1482,7 @@
     "architect": {
       "mode": "subagent",
       "description": "Produces design docs and architecture using premium Go model. Generates blueprints for other agents",
-      "model": "opencode-go/glm-5.2",
+      "model": "opencode-go/glm-5.3",
       "color": "#eab308",
       "system": "{file:./prompts/architect.md}",
       "request": {
@@ -1551,7 +1551,7 @@
     "architect-premium": {
       "mode": "subagent",
       "description": "Produces architecture using top-tier reasoning model. For complex system design, ADRs, and deep architectural analysis",
-      "model": "opencode-go/glm-5.2",
+      "model": "opencode-go/glm-5.3",
       "color": "#ca8a04",
       "system": "{file:./prompts/architect.md}",
       "request": {
@@ -1689,7 +1689,7 @@
     "devops-pro": {
       "mode": "subagent",
       "description": "Infrastructure and deployment using premium Go model. For complex multi-service deploys and IaC",
-      "model": "opencode-go/glm-5.2",
+      "model": "opencode-go/glm-5.3",
       "color": "#4b5563",
       "system": "{file:./prompts/devops.md}",
       "request": {
@@ -2096,7 +2096,7 @@
     "qa-pro": {
       "mode": "subagent",
       "description": "Validates delivered functionality using premium Go model. For thorough validation, regression testing, and edge case analysis",
-      "model": "opencode-go/kimi-k2.7-code",
+      "model": "opencode-go/mimo-v2.6-pro",
       "system": "{file:./prompts/qa.md}",
       "permissions": [
         {
@@ -2577,7 +2577,7 @@
     "ui-ux-designer-pro": {
       "mode": "subagent",
       "description": "UI/UX design using premium Go model. For polished production UI design with detailed specs and design systems",
-      "model": "opencode-go/kimi-k2.7-code",
+      "model": "opencode-go/mimo-v2.6-pro",
       "color": "#e5e7eb",
       "system": "{file:./prompts/ui-ux-designer.md}",
       "request": {

@@ -17,6 +17,21 @@ opencode models > config/model-registry.txt
 The build pipeline (`scripts/lib/validate.py`) fails if any agent model
 reference is missing from the snapshot, so a stale reference cannot ship.
 
+## Retarget — retired GLM and Kimi pins (MDU-73, 2026-12-02)
+
+Upstream retired two Go ids that earlier revisions of this file named as current
+pins. All nine paid pro/premium agents were retargeted on **2026-12-02**:
+
+| Retired pin | Live replacement | Probe evidence (2026-12-02) |
+| --- | --- | --- |
+| `opencode-go/glm-5.2` | `opencode-go/glm-5.3` | `glm-5.3` exact-OK; retired `glm-5.2` returned `Model unavailable` |
+| `opencode-go/kimi-k2.7-code` | `opencode-go/mimo-v2.6-pro` | `mimo-v2.6-pro` exact-OK; retired `kimi-k2.7-code` returned `Model unavailable` |
+
+The live agent tables below carry the replacement ids, and the retired ids are
+commented out of `config/model-registry.txt` with dated kill notes. The MDU-32
+cost audit further down is retained as a price record: its "current model"
+wording and prices describe the 2026-10-24 audit, not the post-retarget pins.
+
 ## Orchestrator
 
 | Agent            | Model                    |
@@ -34,8 +49,8 @@ reference is missing from the snapshot, so a stale reference cannot ship.
 | Agent             | Model                              |
 |-------------------|------------------------------------|
 | `just-code`       | `opencode-go/deepseek-v4.1-flash`    |
-| `just-code-mid`   | `opencode-go/kimi-k2.7-code`       |
-| `just-code-pro`   | `opencode-go/glm-5.2`      |
+| `just-code-mid`   | `opencode-go/mimo-v2.6-pro`        |
+| `just-code-pro`   | `opencode-go/glm-5.3`      |
 
 ## Testing
 
@@ -43,42 +58,42 @@ reference is missing from the snapshot, so a stale reference cannot ship.
 |-------------------|------------------------------------|
 | `test-agent`      | `opencode-go/deepseek-v4.1-flash`    |
 | `test-agent-mid`  | `opencode-go/mimo-v2.6-flash`           |
-| `test-agent-pro`  | `opencode-go/kimi-k2.7-code`       |
+| `test-agent-pro`  | `opencode-go/mimo-v2.6-pro`        |
 
 ## Review
 
 | Agent                 | Model                              |
 |-----------------------|------------------------------------|
 | `code-reviewer`       | `opencode-go/mimo-v2.6-flash`           |
-| `code-reviewer-pro`   | `opencode-go/glm-5.2`      |
+| `code-reviewer-pro`   | `opencode-go/glm-5.3`      |
 
 ## Architecture
 
 | Agent                | Model                              |
 |----------------------|------------------------------------|
-| `architect`          | `opencode-go/glm-5.2`      |
-| `architect-premium`  | `opencode-go/glm-5.2`              |
+| `architect`          | `opencode-go/glm-5.3`      |
+| `architect-premium`  | `opencode-go/glm-5.3`              |
 
 ## DevOps
 
 | Agent          | Model                              |
 |----------------|------------------------------------|
 | `devops`       | `opencode-go/mimo-v2.6-flash`           |
-| `devops-pro`   | `opencode-go/glm-5.2`      |
+| `devops-pro`   | `opencode-go/glm-5.3`      |
 
 ## QA
 
 | Agent    | Model                              |
 |----------|------------------------------------|
 | `qa`     | `opencode-go/mimo-v2.6-flash`           |
-| `qa-pro` | `opencode-go/kimi-k2.7-code`       |
+| `qa-pro` | `opencode-go/mimo-v2.6-pro`        |
 
 ## UI/UX
 
 | Agent                  | Model                              |
 |------------------------|------------------------------------|
 | `ui-ux-designer`       | `opencode-go/mimo-v2.6-flash`           |
-| `ui-ux-designer-pro`   | `opencode-go/kimi-k2.7-code`       |
+| `ui-ux-designer-pro`   | `opencode-go/mimo-v2.6-pro`        |
 
 ## Inception
 
@@ -90,6 +105,11 @@ User-invoked primary. Not part of the orchestrator's MDU loop.
 
 ## Cost audit — glm-5.2 premium agents (MDU-32)
 
+> **Historical (2026-10-24).** Both `opencode-go/glm-5.2` and
+> `opencode-go/kimi-k2.7-code` were retired upstream and replaced on 2026-12-02
+> (see the retarget table above). The prices and "current model" wording below
+> record the audit as written; they are not the current pins.
+
 Prices were read from live model metadata with `opencode models` (model id,
 cost per Mtok, release date) on **2026-10-24**, USD per 1M tokens (input /
 output / cache read). That read is newer than the committed
@@ -97,7 +117,7 @@ output / cache read). That read is newer than the committed
 carries bare model ids only — it does not carry prices.
 `opencode-go/kimi-k3.1-pro` is absent from that snapshot and is not referenced
 by any agent. `glm-5.3`, `glm-5.3-flash` and `qwen3.8-max` are in the snapshot
-but are not referenced by any agent, so no rebase of the snapshot was needed
+but were not referenced by any agent at audit time, so no rebase of the snapshot was needed
 for this pricing-only audit. Cache write is 0 on every row below except
 `kimi-k3` (3.00), `kimi-k3.1-pro` (2.00) and `qwen3.8-max` (2.50).
 Per-model usage and spend are
@@ -137,7 +157,7 @@ exactly why concentrating all five premium agents on it is unattractive.
 
 ### Decision
 
-**No-op — no functional changes.** `opencode-go/glm-5.2` keeps all five premium agents.
+**Historical decision (2026-10-24): no-op — no functional changes.** `opencode-go/glm-5.2` kept all five premium agents until the 2026-12-02 upstream retirement (MDU-73).
 
 1. No cheaper candidate is established at premium reasoning tier. `opencode-go/kimi-k2.7-code` (0.95 / 4.00 / 0.19) is the cheapest model in the catalog that already carries pro-slot work in this repo and is cheaper than `opencode-go/glm-5.2` on both axes — 68% of its input price and 91% of its output price — but it is a code-specialised model already carrying the pro test/QA/UI slots (`test-agent-pro`, `qa-pro`, `ui-ux-designer-pro`), so it is not an available fallback for the reasoning- and security-heavy agents. Moving those five onto it would concentrate the whole pro tier on one model with no capability evidence at that tier, and its family upgrade `opencode-go/kimi-k3.1-pro` costs 143% input / 227% output of `opencode-go/glm-5.2`. `opencode-go/deepseek-v4-pro` (0.66 / 1.98) and `opencode-go/mimo-v2.6-pro` (0.435 / 0.87) are genuinely cheaper — 53–55% saved on `deepseek-v4-pro`, 69–80% on `mimo-v2.6-pro` — but have no capability evidence in this repo for ADR-grade design or security review. `docs/opencode-v2.md` records `opencode-go/deepseek-v4-pro` previously powering four of these five agents before the migration to `opencode-go/glm-5.2`, so the current assignment is a deliberate capability decision already made in this repo, not an unexamined default. The eval and prompt-regression suites grade prompt/contract conformance, not model quality, so a swap would trade unknown regressions for those savings on premium-tier calls only.
 2. `opencode-go/glm-5.3` is priced identically to `opencode-go/glm-5.2`; upgrading family is cost-neutral and out of scope for a cost audit. Record it as a candidate for a future capability MDU, not as a saving.
@@ -251,7 +271,7 @@ reviewed config edit, with the report as evidence.
 Grok-named agents (any agent whose name starts with `grok-`, or is exactly
 `grokestrator` or `grok-plan`) run **only** on the user's xAI account models
 (`xai/*`, currently `xai/grok-4.7` for reasoning roles and
-`xai/grok-build-0.1` for build roles) — in every harness. They are never
+`xai/grok-4.3` for build roles) — in every harness. They are never
 delegated to a free (`opencode/*`) or Go-substituted (`opencode-go/*`) opencode
 model. MDU-40 removed the Zen transform that used to rewrite their model.
 
@@ -290,6 +310,6 @@ evidence that drove the decision.
 | `mimo-v2.6-flash-free` | Free tier: 1 agent (`research`) | Refused at probe gate, 2 attempts, 2026-10-29 — despite being a current-deploy agent model, consistent with account-shared quota | Same refusal string | Live probe (deploy evidence Step 3) + storage-sweep probe burst ×4 |
 | `nemotron-3.5-super-vl-free` | Alternate, not in the currently deployed config | Refused at probe gate, 2 attempts, 2026-10-29 | Same refusal string | Live probe (deploy evidence Step 3) + storage-sweep probe burst ×4 |
 | `nemotron-3.5-lightning-free` | Free tier: 9 agents (code-reviewer, deep-research, deepseek-research, devops, introspector, nemotron-research, qa, test-agent-mid, ui-ux-designer) | Probed **OK** 2026-10-29 (alternates `beam-free` / `flint-40b-free` also OK) — not exemption evidence: quota is account-shared across all free models; **exact-OK live probe 2026-10-30 ~02:57 UTC**, again not exemption evidence | None observed to date | Live probe (deploy evidence Step 3) + 2026-10-30 live probe |
-| `xai/grok-4.7`, `xai/grok-build-0.1` | Paid: 13 + 8 agents, exempt by the MDU-42 grok-xAI hard rule | No cap class — free-tier caps are out of scope for xai/* | None | Live probe 2026-10-29 (2/2 exact-OK; CLI probe exit 0) |
+| `xai/grok-4.7`, `xai/grok-4.3` | Paid: 14 + 9 agents (census population: merged overlay build-tree agent rows — 14 `xai/grok-4.7` + 9 `xai/grok-4.3`), exempt by the MDU-42 grok-xAI hard rule | No cap class — free-tier caps are out of scope for xai/* | None | Live probes: grok-4.7 exact-OK 2026-10-29; grok-4.3 exact-OK 2026-12-02; dead grok-build-0.1 `Model unavailable` 2026-12-02 |
 
 One clean day-cycle observation (2026-10-29 → 10-30): retracted-official stale cap economics + daily reset, account-shared across all free models, confirmed live — account-shared free quota reset across the 2026-10-29→30 boundary (last fatal block-mode row in storage 2026-10-29 13:12:49Z; refusal persisted through the 2026-10-29 probe gate; all four refused models probed OK together the next morning UTC). The user's paid-default decision (MDU-40) is unchanged: free models still cap mid-loop after heavy morning use.

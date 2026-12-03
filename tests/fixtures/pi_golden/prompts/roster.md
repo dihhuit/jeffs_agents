@@ -39,23 +39,23 @@ This package ports 20 role templates from `grok/agents/`. Invoke one as `/role <
 |---|---|---|---|
 | `/architect` | <project or system to design> | grok-4.7 | pi default |
 | `/architect-premium` | <complex system or architecture decision> | grok-4.7 | pi default |
-| `/code-reviewer` | <diff, branch, or files to review> | grok-build-0.1 | verify live |
+| `/code-reviewer` | <diff, branch, or files to review> | grok-4.5 | verify live |
 | `/code-reviewer-pro` | <change set for a deep security and architecture review> | grok-4.7 | pi default |
-| `/devops` | <build, deploy, or infrastructure task> | grok-build-0.1 | verify live |
+| `/devops` | <build, deploy, or infrastructure task> | grok-4.5 | verify live |
 | `/devops-pro` | <multi-service deploy or IaC task> | grok-4.7 | pi default |
-| `/grok-review` | <diff or files to review> | grok-build-0.1 | verify live |
+| `/grok-review` | <diff or files to review> | grok-4.5 | verify live |
 | `/inception` | <new project idea to interview about> | grok-4.7 | pi default |
 | `/introspector` | [scope or mode; default loop] | grok-4.7 | pi default |
-| `/just-code` | <feature or bug fix brief> | grok-build-0.1 | verify live |
+| `/just-code` | <feature or bug fix brief> | grok-4.5 | verify live |
 | `/just-code-mid` | <feature brief that needs deeper reasoning> | grok-4.7 | pi default |
 | `/just-code-pro` | <architecture-sensitive change brief> | grok-4.7 | pi default |
 | `/orchestrator` | <task or MDU to decompose and delegate> | grok-4.7 | pi default |
-| `/qa` | <deliverable, environment, and what to verify> | grok-build-0.1 | verify live |
+| `/qa` | <deliverable, environment, and what to verify> | grok-4.5 | verify live |
 | `/qa-pro` | <deliverable for regression and edge-case validation> | grok-4.7 | pi default |
-| `/research` | <question or topic to research> | grok-build-0.1 | verify live |
-| `/test-agent` | <code or feature to test> | grok-build-0.1 | verify live |
+| `/research` | <question or topic to research> | grok-4.5 | verify live |
+| `/test-agent` | <code or feature to test> | grok-4.5 | verify live |
 | `/test-agent-pro` | <complex or security-sensitive test scope> | grok-4.7 | pi default |
-| `/ui-ux-designer` | <screen, flow, or design brief> | grok-build-0.1 | verify live |
+| `/ui-ux-designer` | <screen, flow, or design brief> | grok-4.5 | verify live |
 | `/ui-ux-designer-pro` | <production UI design brief> | grok-4.7 | pi default |
 
 If the arguments are non-empty, list only the rows that match them by role name or keyword.

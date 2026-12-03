@@ -140,7 +140,7 @@ Grok-named agents (`grok-*`, `grokestrator`, `grok-plan`) must resolve to `xai/*
 |  | [`test-agent-pro`](prompts/test-agent.md) | [prompts/test-agent.md](prompts/test-agent.md) | Security tests, deep coverage (Go premium). |
 | Code Review | [`code-reviewer`](prompts/code-reviewer.md) | [prompts/code-reviewer.md](prompts/code-reviewer.md) | Standard review (Go mid). |
 |  | [`code-reviewer-pro`](prompts/code-reviewer.md) | [prompts/code-reviewer.md](prompts/code-reviewer.md) | Deep security audit, architecture review (Go premium). |
-|  | [`grok-review`](prompts/grok-review.md) | [prompts/grok-review.md](prompts/grok-review.md) | Read-only review rung on the xAI Grok build model (xai/grok-build-0.1). |
+|  | [`grok-review`](prompts/grok-review.md) | [prompts/grok-review.md](prompts/grok-review.md) | Read-only review rung on the xAI Grok build model (xai/grok-4.3). |
 | Architecture | [`architect`](prompts/architect.md) | [prompts/architect.md](prompts/architect.md) | Design docs, API specs (Go premium). |
 |  | [`architect-premium`](prompts/architect.md) | [prompts/architect.md](prompts/architect.md) | Complex system design, ADRs (Go premium). |
 | DevOps | [`devops`](prompts/devops.md) | [prompts/devops.md](prompts/devops.md) | Standard deploys, Docker, CI/CD (Go mid). |
@@ -155,7 +155,7 @@ Grok-named agents (`grok-*`, `grokestrator`, `grok-plan`) must resolve to `xai/*
 
 ### Grok Build profiles (in [`grok/agents/`](grok/agents/))
 
-Flagship roles run **grok-4.7**; bulk roles (just-code, test-agent, code-reviewer, qa, devops, research, ui-ux-designer, grok-review) run **grok-build-0.1** (MDU-25 split). grok-4.6 and grok-4.5 remain allowlisted. Invoke with `grok --agent <name>`.
+Flagship roles run **grok-4.7**; bulk roles (just-code, test-agent, code-reviewer, qa, devops, research, ui-ux-designer, grok-review) run **grok-4.5** (MDU-25 split; bulk pin retargeted by MDU-73). grok-4.6 remains allowlisted. Invoke with `grok --agent <name>`.
 
 | Role group | Agent | Profile | Notes |
 | --- | --- | --- | --- |

@@ -31,7 +31,7 @@ def _config() -> dict:
     return json.loads(OPENCODE_JSON.read_text(encoding="utf-8"))
 
 
-def _write_grok_profile(build: Path, name: str, model: str = "grok-build-0.1") -> Path:
+def _write_grok_profile(build: Path, name: str, model: str = "grok-4.5") -> Path:
     agents = build / "grok" / "agents"
     agents.mkdir(parents=True, exist_ok=True)
     profile = agents / f"{name}.md"
@@ -61,7 +61,7 @@ def test_grok_review_registered() -> None:
     assert "grok-review" in agents
     entry = agents["grok-review"]
     assert entry["mode"] == "subagent"
-    assert entry["model"] == "xai/grok-build-0.1"
+    assert entry["model"] == "xai/grok-4.3"
     assert entry["system"] == "{file:./prompts/grok-review.md}"
     assert entry["request"]["body"]["temperature"] == 0.1
 
@@ -110,7 +110,7 @@ def test_census_rejects_orphan_profile(tmp_path: Path) -> None:
 
 def test_census_accepts_registered_profile(tmp_path: Path) -> None:
     build = tmp_path / "build"
-    _write_config(build, {"grok-review": {"model": "xai/grok-build-0.1"}})
+    _write_config(build, {"grok-review": {"model": "xai/grok-4.3"}})
     _write_grok_profile(build, "grok-review")
     assert validate.validate_grok_registry_census(build) == []
 
@@ -124,12 +124,12 @@ def test_census_accepts_allowlisted_research_without_registry(tmp_path: Path) ->
 
 def test_census_prefers_frontmatter_name_over_stem(tmp_path: Path) -> None:
     build = tmp_path / "build"
-    _write_config(build, {"front-name": {"model": "xai/grok-build-0.1"}})
+    _write_config(build, {"front-name": {"model": "xai/grok-4.3"}})
     agents = build / "grok" / "agents"
     agents.mkdir(parents=True)
     profile = agents / "stem-name.md"
     profile.write_text(
-        "---\nname: front-name\nmodel: grok-build-0.1\ndescription: x\n---\n",
+        "---\nname: front-name\nmodel: grok-4.5\ndescription: x\n---\n",
         encoding="utf-8",
     )
     assert validate.validate_grok_registry_census(build) == []
@@ -231,7 +231,7 @@ def test_grok_mirror_heading_alignment() -> None:
 def test_grok_mirror_frontmatter_model_unchanged() -> None:
     meta = validate.parse_frontmatter(GROK_PROFILE.read_text(encoding="utf-8"))
     assert meta.get("name") == "grok-review"
-    assert meta.get("model") == "grok-build-0.1"
+    assert meta.get("model") == "grok-4.5"
 
 
 def test_grok_mirror_summary_structure_preserved() -> None:
@@ -252,7 +252,7 @@ def test_readme_has_grok_review_roster_row() -> None:
 def test_readme_stale_grok_claim_replaced() -> None:
     text = README.read_text(encoding="utf-8")
     assert "All profiles currently use **grok-4.7**" not in text
-    assert "grok-build-0.1" in text
+    assert "grok-4.5" in text
     assert "MDU-25 split" in text
 
 

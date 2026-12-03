@@ -1,6 +1,6 @@
 ---
 name: just-code
-model: grok-build-0.1
+model: grok-4.5
 description: "Focused production coder using Grok Build model. Writes clean, idiomatic, production-ready code. Does not write tests."
 ---
 

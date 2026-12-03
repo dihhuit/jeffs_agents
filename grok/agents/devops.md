@@ -1,6 +1,6 @@
 ---
 name: devops
-model: grok-build-0.1
+model: grok-4.5
 description: "DevOps specialist using Grok flagship. Builds, maintains, and debugs infrastructure and deployments."
 ---
 

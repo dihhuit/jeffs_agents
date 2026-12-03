@@ -119,7 +119,7 @@ The script emits these signal types:
 - `token_hotspot` — an agent consumed >= 80k tokens, or >= 40% of session tokens and >= 20k.
 - `cache_miss` — a turn with `cache.read` <= 1152 and `input` >= 80000. The transcript was rebilled. (family-pooled across tier variants)
 - `long_context` — a turn with `input + cache.read` >= 140000. High if any turn is >= 200000. (family-pooled across tier variants)
-- `expensive_model` — a bulk role (default coding, test, standard review, QA, devops, research, UI — including the `-free` tier) ran on grok-4.7, glm-5.2, or kimi-k3. Orchestrator, architecture, and mid/pro roles are not this signal.
+- `expensive_model` — a bulk role (default coding, test, standard review, QA, devops, research, UI — including the `-free` tier) ran on grok-4.7, glm-5.3 (MDU-73 retarget from glm-5.2), or kimi-k3. Orchestrator, architecture, and mid and pro roles are not this signal.
 - `repeated_tool_error` — same agent+tool errored >= 3 times. (family-pooled across tier variants)
 - `permission_thrash` — >= 5 permission requests in the session. On an OpenCode **v2** store this reads zero **by construction** (the `permission` table is project-scoped, not session-scoped): treat it as UNKNOWN, never as clean, and derive permission friction from the run narrative/manifest instead.
 - `context_reread` — same agent read/grepped the same path >= 4 times. (family-pooled across tier variants)
