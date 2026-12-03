@@ -7,8 +7,10 @@ is the next session's starting state, so its shape is fixed here: one fenced
 
 This module provides the single documented shape's validator:
 
-* ``validate`` — check a fixture against the canonical shape, exiting 1 on any
-  violation and 0 when it is canonical. Extra keys warn but never fail.
+* ``validate`` — check a fixture file or inline JSON text against the canonical
+  shape, exiting 1 on any violation, 2 on an operational failure (missing or
+  unreadable fixture), and 0 when it is canonical. Extra keys warn but never
+  fail.
 
 Canonical is an *emission* contract only. The session-boundary gate still
 accepts prose, markdown blocks, ``key: value`` lists, and JSON with two or more
@@ -18,7 +20,16 @@ The schema constants are module-level so tests and docs tooling can import them
 without re-declaring the key sets.
 
 Usage:
-    resume_block.py validate <fixture>
+    resume_block.py validate <fixture-or-inline-JSON>
+
+The ``validate`` argument is disambiguated by a deterministic ladder: an
+existing file path wins (file mode, the documented fixture path), else text
+that parses as JSON is validated as an inline emission, else the argument is
+treated as a path (missing/unreadable → exit 2). A filesystem path never parses
+as JSON, so the ladder is stable; the one known edge is a JSON-scalar-shaped
+argument that names no existing file (``42``): it validates inline and exits 1
+("resume block must be a JSON object") instead of taking the path fallback's
+exit 2. An existing file of that name still wins file mode.
 """
 
 from __future__ import annotations
@@ -128,26 +139,47 @@ def validate_block(data: object) -> list[str]:
     return errors
 
 
-def validate_file(path: Path) -> tuple[bool, list[str]]:
-    """Load and validate a resume block fixture.
+def validate_text(text: str) -> tuple[str, list[str]]:
+    """Validate resume-block text, returning ``(status, errors)``.
 
-    Returns ``(ok, errors)`` where ``ok`` is False for unreadable files,
-    malformed JSON, or any shape violation.
+    ``status`` is ``ok`` (canonical), ``invalid`` (a shape violation, including
+    non-JSON text), or ``operational`` (the block could not be loaded at all).
+    ``errors`` is empty when the status is ``ok``. Pure: no I/O.
+    """
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return "invalid", ["not valid JSON", READ_PERMISSIVE_NOTE]
+    errors = validate_block(data)
+    return ("invalid", errors) if errors else ("ok", [])
+
+
+def load_and_validate(path: Path) -> tuple[str, list[str]]:
+    """Load and validate a resume block fixture, returning ``(status, errors)``.
+
+    ``status`` is ``ok``, ``invalid``, or ``operational`` — the last only for a
+    fixture that cannot be read at all (missing, unreadable, not utf-8).
     """
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return False, [f"resume block not found: {path}"]
+        return "operational", [f"resume block not found: {path}"]
     except OSError as exc:
-        return False, [f"cannot read resume block {path}: {exc}"]
+        return "operational", [f"cannot read resume block {path}: {exc}"]
     except UnicodeDecodeError:
-        return False, [f"resume block is not valid utf-8: {path}"]
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        return False, ["not valid JSON", READ_PERMISSIVE_NOTE]
-    errors = validate_block(data)
-    return (not errors, errors)
+        return "operational", [f"resume block is not valid utf-8: {path}"]
+    return validate_text(text)
+
+
+def validate_file(path: Path) -> tuple[bool, list[str]]:
+    """Load and validate a resume block fixture.
+
+    Thin wrapper over :func:`load_and_validate` for API stability: ``ok`` is
+    True only for the canonical status, and is False for unreadable files,
+    malformed JSON, or any shape violation.
+    """
+    status, errors = load_and_validate(path)
+    return status == "ok", errors
 
 
 def extra_keys(data: object) -> list[str]:
@@ -156,6 +188,16 @@ def extra_keys(data: object) -> list[str]:
         return []
     known = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS)
     return sorted(key for key in data if key not in known)
+
+
+def _extra_keys(arg: str, file_mode: bool) -> list[str]:
+    """Return warning-only extra keys for a block already proven canonical."""
+    try:
+        text = Path(arg).read_text(encoding="utf-8") if file_mode else arg
+        data = json.loads(text)
+    except (OSError, json.JSONDecodeError):  # pragma: no cover - raced read
+        return []
+    return extra_keys(data)
 
 
 # --- CLI ---------------------------------------------------------------------
@@ -168,27 +210,43 @@ def main(argv: list[str] | None = None) -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     validate_parser = subparsers.add_parser(
-        "validate", help="check a fixture against the canonical shape"
+        "validate", help="check a fixture or inline JSON against the canonical shape"
     )
     validate_parser.add_argument("fixture", metavar="fixture")
 
     args = parser.parse_args(argv)
 
     if args.command == "validate":
-        path = Path(args.fixture)
-        ok, errors = validate_file(path)
-        if ok:
-            print(f"  [ok]    {args.fixture} is a canonical resume block")
+        arg = args.fixture
+        # Disambiguation ladder: an existing path wins, then inline JSON, then
+        # path fallback (a path never parses as JSON, so this is deterministic).
+        file_mode = Path(arg).is_file()
+        if file_mode:
+            status, errors = load_and_validate(Path(arg))
+            label = arg
+        else:
             try:
-                data = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):  # pragma: no cover - raced read
-                return 0
-            for key in extra_keys(data):
+                json.loads(arg)
+            except json.JSONDecodeError:
+                status, errors = load_and_validate(Path(arg))
+                label = arg
+            else:
+                status, errors = validate_text(arg)
+                label = "inline JSON"
+
+        if status == "ok":
+            print(f"  [ok]    {label} is a canonical resume block")
+            for key in _extra_keys(arg, file_mode):
                 print(
                     f"  [warn]  extra key '{key}' is not part of the canonical shape"
                 )
             return 0
-        print(f"  [fail]  {args.fixture}:")
+        if status == "operational":
+            print(f"  [error] {arg}:")
+            for error in errors:
+                print(f"          - {error}")
+            return 2
+        print(f"  [fail]  {label}:")
         for error in errors:
             print(f"          - {error}")
         return 1

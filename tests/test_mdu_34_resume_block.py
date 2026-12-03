@@ -354,11 +354,13 @@ def test_ac_3e_prose_input_fails_with_read_permissive_message(
     assert READ_PERMISSIVE_WORDING in out, out
 
 
-def test_ac_3e_missing_fixture_exits_one(tmp_path: Path, capsys) -> None:
+def test_ac_3e_missing_fixture_exits_two(tmp_path: Path, capsys) -> None:
+    # Operational failure, not a validation verdict: exit 2 (MDU-72 D4).
     missing = tmp_path / "does-not-exist.json"
 
-    assert resume_block.main(["validate", str(missing)]) == 1
+    assert resume_block.main(["validate", str(missing)]) == 2
     out = capsys.readouterr().out
+    assert "[error]" in out, out
     assert "resume block not found" in out, out
 
 

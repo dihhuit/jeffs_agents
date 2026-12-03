@@ -59,6 +59,15 @@ Sub-agent time management:
   }
   ```
 
+At every resume-block emission — the session-boundary stop, the cache-miss
+stop, a checkpoint park — also write that same JSON object, unfenced, to
+`resume.json` in the project directory (the session's cwd, not the
+agent-definitions repo), replacing the file wholesale on every emission. Leave
+`resume.json` untracked: never `git add`, commit, or list it in a run
+manifest's committed artifacts, and do not edit any `.gitignore` for it. It is
+a convenience copy for the next session to read or paste; the fenced block in
+your reply remains the canonical emission.
+
   Emit-strict is emission-only. It does not narrow what this gate accepts as input: prose, a markdown block, a `key: value` list, or a JSON object with two or more of the keys above all still count, exactly as the recognition rule above states. Recognition stays by purpose, not by header or exact phrasing.
 
   The only override to start another MDU in a session that has already finished one is the user typing this exact phrase: `continue this session across MDUs`. A resume block is not that phrase. "keep going", "next", "looks good", and "start now" are not that phrase. If they send the exact phrase, acknowledge it once and proceed. Do not ask again this session.

@@ -63,6 +63,23 @@ path" semantics. A violation reports exactly one error: `missing required field:
 Unknown keys are warnings, never failures: a stray `sha` beside `commit_sha`
 still exits 0, and the warning names the rename that slipped in.
 
+## The `resume.json` sidecar
+
+Every resume-block emission is also written, unfenced, to `resume.json` in the
+project directory — the session's cwd, not the agent-definitions repo. The file
+carries the same JSON object as the fenced reply and is replaced wholesale on
+each emission; there is no merge, append, or rotation, so the file always equals
+the latest block.
+
+The fenced block in the reply stays canonical: `resume.json` is a convenience
+copy the next session can read or paste. Leave it untracked — never `git add`,
+commit, or list it in a run manifest's committed artifacts, and do not add it to
+`.gitignore`. The visible-but-untracked state is intentional: it keeps the
+sidecar's presence honest without turning it into committed policy.
+
+Both forms validate with the same tool: a path to `resume.json`, or the inline
+JSON text of the reply.
+
 ## What the next session consumes
 
 The mandate is `next[]` minus `blocked_on[]`; everything else is context.
@@ -121,16 +138,24 @@ string, because the shape is strict and the values are not.
 ## Validator
 
 ```
-python3 scripts/lib/resume_block.py validate <fixture>
+python3 scripts/lib/resume_block.py validate <fixture-or-inline-JSON>
 ```
+
+The argument is disambiguated by a ladder: an existing file path is a fixture;
+otherwise text that parses as JSON is validated inline; otherwise the argument
+is treated as a path, and a missing one is an operational error.
 
 - Exit **0** — canonical: eleven required keys, correct types, harness in the
   enum, `design`/`backlog` at least one non-empty. Extra keys warn (`[warn] extra
-  key '<k>' is not part of the canonical shape`) and the exit stays 0.
-- Exit **1** — violations: unreadable file, invalid JSON, top-level not an
-  object, missing required key, wrong type, empty required scalar, harness
-  outside the enum, both `design` and `backlog` empty.
-- Exit **2** — usage error (argparse default).
+  key '<k>' is not part of the canonical shape`) and the exit stays 0. Holds for
+  a fixture path and for inline JSON text (`[ok] inline JSON is a canonical
+  resume block`).
+- Exit **1** — violations: invalid JSON, top-level not an object, missing
+  required key, wrong type, empty required scalar, harness outside the enum,
+  both `design` and `backlog` empty.
+- Exit **2** — operational or usage: missing or unreadable fixture (`[error]`
+  plus `resume block not found: <arg>`), a fixture that is not utf-8, or an
+  argparse usage error.
 
 Non-JSON input fails with `not valid JSON` plus the fixed line `this tool checks
 canonical emission only; prose and key: value blocks remain valid gate input
