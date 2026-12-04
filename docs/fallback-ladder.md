@@ -23,7 +23,7 @@ from per-mirror rewording.
 - **PAID-SPAWN FAILURE LADDER — ONE RETRY, ONE ROTATION, THEN STOP:**
   When a paid `opencode-go/*` spawn dies on a cap/provider error, quota refusal, or credit exhaustion (e.g. a child reporting `provider.quota`, a 429, or a spent-credit refusal):
   1. Retry the same failure once — same model, in the same or a fresh spawn. One retry only; it exists to absorb transient blips.
-  2. If the failure repeats, make exactly ONE rotation to a different `opencode-go/*` model from the verified live rotation list: deepseek-v4.1-flash, glm-5.2, glm-5.3, glm-5.3-flash, kimi-k2.7-code, mimo-v2.6-flash, mimo-v2.6-pro. A role-rung escalation (`just-code` → `just-code-mid`) counts as the one rotation. Never rotate to an unverified model, and never substitute a free model — free variants no longer exist; fallback drift must not reintroduce them.
+  2. If the failure repeats, make exactly ONE rotation to a different `opencode-go/*` model from the verified live rotation list: deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, mimo-v2.6-flash, mimo-v2.6-pro. A role-rung escalation (`just-code` → `just-code-mid`) counts as the one rotation. Never rotate to an unverified model, and never substitute a free model — free variants no longer exist; fallback drift must not reintroduce them.
   3. If the rotated spawn also fails, STOP. Escalate to the user with the failure evidence: both error reports and both model ids. Never a second silent rotation.
   This ladder specializes the retry guardrail for this failure class; it never expands the fourth-retry gate.
   `xai/*` (grok-family) spawns get NO ladder: a cap, credit, or auth error there escalates directly to the user with the evidence. The xAI account auto-tops-up, so such errors are auth-shaped — silent self-recovery would mask them.
@@ -51,24 +51,27 @@ fourth-retry gate.
 
 ## Verified live rotation list
 
-Seven ids, all `opencode-go/*`, all answering live as of 2026-10-30:
+Five ids, all `opencode-go/*`, all answering live as of 2026-12-04:
 
 | Model | Verified by |
 | --- | --- |
-| deepseek-v4.1-flash | base probe report, 2026-10-30T04:18:54Z, status ok |
-| glm-5.2 | base probe report, 2026-10-30T04:18:54Z, status ok |
-| kimi-k2.7-code | base probe report, 2026-10-30T04:18:54Z, status ok |
-| mimo-v2.6-flash | base probe report, 2026-10-30T04:18:54Z, status ok |
-| glm-5.3 | overlay MDU-40 live census, 2026-10-30 |
-| glm-5.3-flash | overlay MDU-40 live census, 2026-10-30 |
-| mimo-v2.6-pro | overlay MDU-40 live census, 2026-10-30 |
+| deepseek-v4.1-flash | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
+| glm-5.3 | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
+| glm-5.3-flash | live by construction — this repo's orchestrator runs on it (MDU-75) |
+| mimo-v2.6-flash | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
+| mimo-v2.6-pro | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
 
-The union is exactly the list in the block. Probe artefacts: the base
-`config/model-probe-report.json` and the overlay census test's live-ok set.
+The union is exactly the list in the block. Probe artefacts: the MDU-75 probe
+evidence (`runs/mdu-75-rotation-ladder-refresh/probe-evidence.md`, local and
+gitignored, recorded in the run manifest) and the overlay census test's
+live-ok set; the base probe report regenerates at the deploy probe gate.
 
 **Dead list — never a rotation target:** `mimo-v2.5` died upstream before this
 policy was written (caught by the MDU-40 test-phase live probe; its absence from
-both configs is pinned by the retired-model-ids test). A dead id belongs in
+both configs is pinned by the retired-model-ids test). `glm-5.2` and
+`kimi-k2.7-code` died upstream on 2026-12-02 (both returned `Model unavailable`;
+configs retargeted by MDU-73 to `glm-5.3` and `mimo-v2.6-pro`, live prompt
+surfaces swept by MDU-75). A dead id belongs in
 *this* document only. The mirrors must never name it: a dead id in a prompt
 invites an LLM to spawn it.
 

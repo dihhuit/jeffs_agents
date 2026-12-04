@@ -27,13 +27,13 @@ Choose the cheapest reliable model for each task; rotate variants to spread toke
 
 | Task | Default | Mid | Pro |
 |------|---------|-----|-----|
-| Coding | just-code (deepseek-v4.1-flash) | just-code-mid (kimi-k2.7-code) | just-code-pro (glm-5.2) |
-| Testing | test-agent (deepseek-v4.1-flash) | test-agent-mid (mimo-v2.6-flash) | test-agent-pro (kimi-k2.7-code) |
-| Review | code-reviewer (mimo-v2.6-flash) | — | code-reviewer-pro (glm-5.2) |
-| Architecture | architect (glm-5.2) | — | architect-premium (glm-5.2) |
-| DevOps | devops (mimo-v2.6-flash) | — | devops-pro (glm-5.2) |
-| QA | qa (mimo-v2.6-flash) | — | qa-pro (kimi-k2.7-code) |
-| UI/UX | ui-ux-designer (mimo-v2.6-flash) | — | ui-ux-designer-pro (kimi-k2.7-code) |
+| Coding | just-code (deepseek-v4.1-flash) | just-code-mid (mimo-v2.6-pro) | just-code-pro (glm-5.3) |
+| Testing | test-agent (deepseek-v4.1-flash) | test-agent-mid (mimo-v2.6-flash) | test-agent-pro (mimo-v2.6-pro) |
+| Review | code-reviewer (mimo-v2.6-flash) | — | code-reviewer-pro (glm-5.3) |
+| Architecture | architect (glm-5.3) | — | architect-premium (glm-5.3) |
+| DevOps | devops (mimo-v2.6-flash) | — | devops-pro (glm-5.3) |
+| QA | qa (mimo-v2.6-flash) | — | qa-pro (mimo-v2.6-pro) |
+| UI/UX | ui-ux-designer (mimo-v2.6-flash) | — | ui-ux-designer-pro (mimo-v2.6-pro) |
 | Research | deep-research (mimo-v2.6-flash) | — | — |
 
 Rules:

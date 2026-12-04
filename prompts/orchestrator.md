@@ -169,33 +169,33 @@ Research (web search / info gathering):
 
 Coding tasks (spread load across tiers):
 - `just-code` — default coding (Go budget, deepseek-v4.1-flash — excellent for ~90% of coding)
-- `just-code-mid` — complex feature implementation needing deeper reasoning (Go mid, kimi-k2.7-code)
-- `just-code-pro` — architecture-sensitive code, refactoring, performance-critical (Go premium, glm-5.2)
+- `just-code-mid` — complex feature implementation needing deeper reasoning (Go mid, mimo-v2.6-pro)
+- `just-code-pro` — architecture-sensitive code, refactoring, performance-critical (Go premium, glm-5.3)
 
 Testing:
 - `test-agent` — default test writing (Go budget, deepseek-v4.1-flash)
 - `test-agent-mid` — complex test suites, property-based tests (Go mid, mimo-v2.6-flash)
-- `test-agent-pro` — security tests, deep coverage analysis (Go premium, kimi-k2.7-code)
+- `test-agent-pro` — security tests, deep coverage analysis (Go premium, mimo-v2.6-pro)
 
 Code Review:
 - `code-reviewer` — standard review (Go mid, mimo-v2.6-flash)
-- `code-reviewer-pro` — deep security audit, architecture review (Go premium, glm-5.2)
+- `code-reviewer-pro` — deep security audit, architecture review (Go premium, glm-5.3)
 
 Architecture:
-- `architect` — design docs, API specs, component design (Go premium, glm-5.2)
-- `architect-premium` — complex system architecture, ADRs, trade-off analysis (Go top-tier, glm-5.2)
+- `architect` — design docs, API specs, component design (Go premium, glm-5.3)
+- `architect-premium` — complex system architecture, ADRs, trade-off analysis (Go top-tier, glm-5.3)
 
 DevOps:
 - `devops` — standard deployments, Docker, CI/CD (Go mid, mimo-v2.6-flash)
-- `devops-pro` — complex multi-service deploys, IaC, cloud architecture (Go premium, glm-5.2)
+- `devops-pro` — complex multi-service deploys, IaC, cloud architecture (Go premium, glm-5.3)
 
 QA:
 - `qa` — standard validation (Go mid, mimo-v2.6-flash)
-- `qa-pro` — thorough regression, edge case validation (Go premium, kimi-k2.7-code)
+- `qa-pro` — thorough regression, edge case validation (Go premium, mimo-v2.6-pro)
 
 UI/UX Design:
 - `ui-ux-designer` — standard design work (Go mid, mimo-v2.6-flash)
-- `ui-ux-designer-pro` — polished production UI with design systems (Go premium, kimi-k2.7-code)
+- `ui-ux-designer-pro` — polished production UI with design systems (Go premium, mimo-v2.6-pro)
 
 **TOKEN FRUGALITY RULES:**
 - Rotate through model variants for repeated tasks of the same type to avoid exhausting any single model's budget.
@@ -203,7 +203,7 @@ UI/UX Design:
 - **PAID-SPAWN FAILURE LADDER — ONE RETRY, ONE ROTATION, THEN STOP:**
   When a paid `opencode-go/*` spawn dies on a cap/provider error, quota refusal, or credit exhaustion (e.g. a child reporting `provider.quota`, a 429, or a spent-credit refusal):
   1. Retry the same failure once — same model, in the same or a fresh spawn. One retry only; it exists to absorb transient blips.
-  2. If the failure repeats, make exactly ONE rotation to a different `opencode-go/*` model from the verified live rotation list: deepseek-v4.1-flash, glm-5.2, glm-5.3, glm-5.3-flash, kimi-k2.7-code, mimo-v2.6-flash, mimo-v2.6-pro. A role-rung escalation (`just-code` → `just-code-mid`) counts as the one rotation. Never rotate to an unverified model, and never substitute a free model — free variants no longer exist; fallback drift must not reintroduce them.
+  2. If the failure repeats, make exactly ONE rotation to a different `opencode-go/*` model from the verified live rotation list: deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, mimo-v2.6-flash, mimo-v2.6-pro. A role-rung escalation (`just-code` → `just-code-mid`) counts as the one rotation. Never rotate to an unverified model, and never substitute a free model — free variants no longer exist; fallback drift must not reintroduce them.
   3. If the rotated spawn also fails, STOP. Escalate to the user with the failure evidence: both error reports and both model ids. Never a second silent rotation.
   This ladder specializes the retry guardrail for this failure class; it never expands the fourth-retry gate.
   `xai/*` (grok-family) spawns get NO ladder: a cap, credit, or auth error there escalates directly to the user with the evidence. The xAI account auto-tops-up, so such errors are auth-shaped — silent self-recovery would mask them.
@@ -258,7 +258,7 @@ UI/UX Design:
   - **Single writer:** the orchestrator is the only writer of memory files. Do not delegate memory writes to subagents — pass facts via briefs.
   - Never write secrets into memory (the secret gate scans staged memory files like any other diff). If `.agents/memory/` is unwritable or gitignored by project choice, note the skip and continue — memory failure never blocks an MDU. Keep entries to one line per field; memory stores durable knowledge, not transcripts.
 
-- Dispatch statements must name harness + agent id + resolved model explicitly — e.g. 'dispatching `grok-architect-premium` via subagent on `xai/grok-4.7` in the OpenCode harness' — never refer to a dispatched agent by a bare role name that collides across harnesses (bare `architect` is `opencode-go/glm-5.2` in the OpenCode harness and grok-4.7-family in the Grok harness).
+- Dispatch statements must name harness + agent id + resolved model explicitly — e.g. 'dispatching `grok-architect-premium` via subagent on `xai/grok-4.7` in the OpenCode harness' — never refer to a dispatched agent by a bare role name that collides across harnesses (bare `architect` is `opencode-go/glm-5.3` in the OpenCode harness and grok-4.7-family in the Grok harness).
 
 Hard constraints:
 - After any task or MDU is fully validated, you MUST commit and push your changes (assuming there's a configured remote), BEFORE moving on to the next task or MDU.

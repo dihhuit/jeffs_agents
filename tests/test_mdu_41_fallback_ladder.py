@@ -14,7 +14,7 @@ Coverage maps to design doc ``docs/design/mdu-41-fallback-policy.md`` D11:
   ``research`` -> ``deep-research`` delegation fix;
 * drift tokens (``mimo-v2.5``, ``big-pickle``, ``zen``, ``-free``, the retired
   "escalate one rung" wording) absent from the live prompt surface;
-* rotation-list membership in the allowed seven-model set;
+* rotation-list membership in the allowed five-model set;
 * ``docs/fallback-ladder.md`` carries the block, the dead list, the ``xai/*``
   rationale, the free-model guard and the maintenance procedure;
 * ``evals/tasks/05-fallback-ladder/driver.sh`` is executable, offline, passes
@@ -58,7 +58,7 @@ LADDER_BLOCK = (
     "- **PAID-SPAWN FAILURE LADDER — ONE RETRY, ONE ROTATION, THEN STOP:**\n"
     "  When a paid `opencode-go/*` spawn dies on a cap/provider error, quota refusal, or credit exhaustion (e.g. a child reporting `provider.quota`, a 429, or a spent-credit refusal):\n"
     "  1. Retry the same failure once — same model, in the same or a fresh spawn. One retry only; it exists to absorb transient blips.\n"
-    "  2. If the failure repeats, make exactly ONE rotation to a different `opencode-go/*` model from the verified live rotation list: deepseek-v4.1-flash, glm-5.2, glm-5.3, glm-5.3-flash, kimi-k2.7-code, mimo-v2.6-flash, mimo-v2.6-pro. A role-rung escalation (`just-code` → `just-code-mid`) counts as the one rotation. Never rotate to an unverified model, and never substitute a free model — free variants no longer exist; fallback drift must not reintroduce them.\n"
+    "  2. If the failure repeats, make exactly ONE rotation to a different `opencode-go/*` model from the verified live rotation list: deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, mimo-v2.6-flash, mimo-v2.6-pro. A role-rung escalation (`just-code` → `just-code-mid`) counts as the one rotation. Never rotate to an unverified model, and never substitute a free model — free variants no longer exist; fallback drift must not reintroduce them.\n"
     "  3. If the rotated spawn also fails, STOP. Escalate to the user with the failure evidence: both error reports and both model ids. Never a second silent rotation.\n"
     "  This ladder specializes the retry guardrail for this failure class; it never expands the fourth-retry gate.\n"
     "  `xai/*` (grok-family) spawns get NO ladder: a cap, credit, or auth error there escalates directly to the user with the evidence. The xAI account auto-tops-up, so such errors are auth-shaped — silent self-recovery would mask them.\n"
@@ -84,18 +84,16 @@ ARCHITECT_PROBE_CLAUSE = (
     "seen answer."
 )
 
-#: The seven verified live rotation targets, in block order.
+#: The five verified live rotation targets, in block order.
 ROTATION_ALLOWED = (
     "deepseek-v4.1-flash",
-    "glm-5.2",
     "glm-5.3",
     "glm-5.3-flash",
-    "kimi-k2.7-code",
     "mimo-v2.6-flash",
     "mimo-v2.6-pro",
 )
 #: Dead upstream; allowed only in docs/fallback-ladder.md's dead list.
-DEAD_MODEL_IDS = ("mimo-v2.5",)
+DEAD_MODEL_IDS = ("mimo-v2.5", "glm-5.2", "kimi-k2.7-code")
 #: Retired tier tokens; must never reappear on the live prompt surface.
 RETIRED_TIER_TOKENS = ("big-pickle", "zen")
 #: The superseded MDU-40 fallback wording.
