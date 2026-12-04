@@ -1187,8 +1187,8 @@ def _v2_tool_target(name: str, tool_input: object) -> str | None:
     return None
 
 
-def _v2_extract_message(msg: dict) -> tuple[str, list[dict]]:
-    """Split a v2 ``session_message.data`` row into text and tool parts.
+def _v2_extract_parts(content: list) -> tuple[str, list[dict]]:
+    """Split a typed v2 ``content`` list into text and finalized tool parts.
 
     Returns ``(text, finalized_tool_parts)``.  Only ``text`` parts contribute
     text: ``reasoning`` parts are chain-of-thought and must never count as
@@ -1197,9 +1197,6 @@ def _v2_extract_message(msg: dict) -> tuple[str, list[dict]]:
     ``running``/``streaming`` and parts without a non-empty ``name`` are
     dropped: an un-finalized call has no outcome worth counting.
     """
-    content = msg.get("content")
-    if not isinstance(content, list):
-        return "", []
     pieces: list[str] = []
     tool_parts: list[dict] = []
     for part in content:
@@ -1220,6 +1217,54 @@ def _v2_extract_message(msg: dict) -> tuple[str, list[dict]]:
                 continue
             tool_parts.append(part)
     return " ".join(pieces), tool_parts
+
+
+def _v2_extract_message(msg: dict) -> tuple[str, list[dict]]:
+    """Split a v2 ``session_message.data`` row into text and tool parts."""
+    content = msg.get("content")
+    if not isinstance(content, list):
+        return "", []
+    return _v2_extract_parts(content)
+
+
+def _v2_parts_by_message(
+    conn: sqlite3.Connection, session_ids: list[str]
+) -> dict[str, list[dict]]:
+    """Read typed ``session_part`` rows keyed by message id.
+
+    Since 2026-12-01 OpenCode keeps message content in ``session_part`` (one
+    typed part per row) rather than ``session_message.data.content``.  The read
+    is scoped to the sessions in scope and ordered by ``ordinal`` so part order
+    is preserved.  A store without the table (pre-migration, hermetic fixtures)
+    returns an empty map so inline-content rows keep working unchanged; any
+    other read error also degrades to ``{}`` rather than reporting clean.
+    """
+    if not session_ids:
+        return {}
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='session_part'"
+        )
+        if cur.fetchone() is None:
+            return {}
+        cur.execute(
+            "SELECT message_id, data FROM session_part WHERE session_id IN "
+            f"({','.join('?' * len(session_ids))}) ORDER BY message_id, ordinal",
+            tuple(session_ids),
+        )
+        parts: dict[str, list[dict]] = {}
+        for prow in cur.fetchall():
+            try:
+                part = json.loads(prow["data"] or "{}")
+            except (json.JSONDecodeError, TypeError):
+                continue
+            if not isinstance(part, dict):
+                continue
+            parts.setdefault(prow["message_id"], []).append(part)
+        return parts
+    except sqlite3.Error:
+        return {}
 
 
 def _v2_tool_event(agent: str, t: float, part: dict) -> dict | None:
@@ -1301,12 +1346,15 @@ def _collect_opencode_v2(
         )
         session_agents = {r["id"]: (r["agent"] or "") for r in cur.fetchall()}
         cur.execute(
-            "SELECT session_id, data, time_created FROM session_message "
+            "SELECT id, session_id, data, time_created FROM session_message "
             "WHERE session_id IN "
             f"({','.join('?' * len(session_agents))}) AND type = 'assistant' "
             "ORDER BY time_created",
             tuple(session_agents.keys()),
         )
+        # Parts live in ``session_part`` on post-2026-12-01 stores; read them at
+        # most once, lazily, only when a row's inline content is empty.
+        parts_by_message: dict[str, list[dict]] | None = None
         for srow in cur.fetchall():
             try:
                 msg = json.loads(srow["data"] or "{}")
@@ -1329,7 +1377,17 @@ def _collect_opencode_v2(
             agent = str(
                 msg.get("agent") or session_agents.get(srow["session_id"], "")
             )
-            text, tool_parts = _v2_extract_message(msg)
+            content = msg.get("content")
+            if isinstance(content, list) and content:
+                text, tool_parts = _v2_extract_parts(content)
+            else:
+                if parts_by_message is None:
+                    parts_by_message = _v2_parts_by_message(
+                        conn, list(session_agents.keys())
+                    )
+                text, tool_parts = _v2_extract_parts(
+                    parts_by_message.get(srow["id"]) or []
+                )
             extraction["messages"] += 1
             if text.strip():
                 extraction["text_events"] += 1

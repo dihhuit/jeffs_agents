@@ -920,12 +920,18 @@ def test_v1_tree_keeps_tool_fields_on_its_message_event(tmp_path: Path) -> None:
 
 
 def test_v2_collector_sql_is_unchanged() -> None:
-    """Extraction is interpretation only: no new SQL, no new table scans."""
+    """Extraction is interpretation only: no new SQL, no new table scans.
+
+    2026-12-04 (MDU-76): content moved to an upstream ``session_part`` table.
+    The message select now also reads ``id`` to key parts to messages, and one
+    lazy scoped ``session_part`` read was added deliberately.
+    """
     source = SCRIPT_PATH.read_text(encoding="utf-8")
 
     assert source.count("FROM session_v2") == 4
-    assert "SELECT session_id, data, time_created FROM session_message" in source
+    assert "SELECT id, session_id, data, time_created FROM session_message" in source
     assert source.count("FROM session_message") == 1
+    assert source.count("FROM session_part") == 1
     assert "AND type = 'assistant'" in source
     assert "ORDER BY time_created" in source
 

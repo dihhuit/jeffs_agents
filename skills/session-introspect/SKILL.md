@@ -24,7 +24,7 @@ agent definitions or source code**.
 
 | Harness | Path | Notes |
 | --- | --- | --- |
-| OpenCode | `~/.local/share/opencode/opencode.db` | SQLite; v1 tables `session`, `message.data` JSON, `part.data` JSON; v2 tables `session_v2`, `session_message.data` JSON with a typed `content` array — `text` (`{type, text}`), `reasoning` (`{type, text, state, time}`), `tool` (`{type, id, name, executed, state, time}` where `state` is `{status, input, metadata}`) |
+| OpenCode | `~/.local/share/opencode/opencode.db` | SQLite; v1 tables `session`, `message.data` JSON, `part.data` JSON; v2 tables `session_v2`, `session_message.data` JSON with a typed `content` array — `text` (`{type, text}`), `reasoning` (`{type, text, state, time}`), `tool` (`{type, id, name, executed, state, time}` where `state` is `{status, input, metadata}`). Since 2026-12-01 message content lives in `session_part` (`data` JSON = one typed part per row, keyed by `session_id` + `message_id`, ordered by `ordinal`); `session_message.data.content` is `[]`/null on recent rows; the collector reads inline content first, `session_part` second |
 | Grok | `~/.grok/sessions/<urlencoded-cwd>/<session-id>/` | `summary.json`, `events.jsonl`, `chat_history.jsonl` |
 | Claude | `~/.claude/projects/<cwd-with-slashes-as-dashes>/<sessionId>.jsonl` | records have `type`, `timestamp`, `message.usage`, `message.model` |
 

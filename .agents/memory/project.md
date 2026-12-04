@@ -1,7 +1,7 @@
 ---
 type: project
 created: 2026-10-27T13:24:20Z
-updated: 2026-12-03T05:30:00Z
+updated: 2026-12-04T13:40:00Z
 ---
 
 # Project facts — open-agent-definitions (base agent-team repo)
@@ -169,3 +169,8 @@ updated: 2026-12-03T05:30:00Z
 
 ## 2026-12-03 (mdu-72)
 - Exit-code contract update for `scripts/lib/resume_block.py validate`: exit 2 is now operational OR argparse usage (missing/unreadable/non-utf-8 fixture, bad argv) and is no longer usage-only; exit 1 is shape/JSON violations (including inline JSON that is not a top-level object); exit 0 canonical. This supersedes the "2 usage" wording in the 2026-10-27 note above.
+
+## 2026-12-04 (mdu-76)
+- OpenCode store migration now handled: session_part table (message_id pk1 / session_id / ordinal pk2 / type / call_id / time_created / time_updated / data TEXT JSON; 13,328 rows) is read by _v2_parts_by_message when inline content is empty; sqlite_master existence probe guards old stores; inline content wins. Live proof 91 text / 229 tool events. QA-flagged doc mismatch: design D6 named live-verification.json, artifact is live-probe.json.
+- session_signals.py CLI accepts --session-id + --manifest; devops-verified working form: timeout 120 python3 (script) --harness opencode --session-id <id> --manifest <path>.
+- QA plain-form retry discipline held again: 4 denials (bare cat, bare ls, redirect+semicolon, semicolon suffix), all retried once plain-form, all succeeded, zero re-routes.

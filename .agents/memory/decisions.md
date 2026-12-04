@@ -1,7 +1,7 @@
 ---
 type: decisions
 created: 2026-10-27T13:24:20Z
-updated: 2026-12-03T05:30:00Z
+updated: 2026-12-04T13:40:00Z
 ---
 
 # Decision log
@@ -238,3 +238,8 @@ updated: 2026-12-03T05:30:00Z
 - Context: MDU-73 retargeted configs but the 3-mirror ladder block, role tables, SKILL table, fallback-ladder doc, and dispatch example still named dead glm-5.2 / kimi-k2.7-code; user picked this over MDU-74 in the fresh session.
 - Decision: sweep with the MDU-73 mapping (glm-5.2 → glm-5.3, kimi-k2.7-code → mimo-v2.6-pro); rotation list = 5 probed-live ids byte-identical across the 3 mirrors; dispatch example updated live (repo convention: mirrors must never name a dead id); absence pins walk whole trees minus documented exclusions and fail on any live hit with file:line, never a count; config-parity pin must read the prompt file (test-phase catch: tautological pin fixed).
 - Consequences: base + overlay committed base-first; frozen surfaces stay (history docs, memory, commented registry rows, FLAGSHIP_MODELS tuple, session-introspect retarget notes); new standing pin files in both repos (test_mdu_75_dead_model_sweep.py 28 + overlay 20); fix_iterations 3 across review rounds 1-2 and the test-phase M6 catch; apply-nows carried to the next loop (fresh session start; 20261203-2 no-gitignored-assert; QA denied-verb list; per-pin live-file checks).
+
+## 2026-12-04 — session_part extraction revival in the introspector script (mdu-76)
+- Context: 20261202-2 (warn, 5 consecutive zero runs) — OpenCode migrated message content from session_message.data (now []/null) into a new session_part table (earliest 2026-12-01T12:51Z), leaving every text/tool-derived detector structurally dead on opencode again.
+- Decision: user away for the weekend; MDU-74 (HITL) deferred with approved read-only AWS probes recorded as prep evidence; the top independently-completable suggestion was queued as MDU-76 and executed in the same session. Fix per design D1-D7: add id to the message SELECT; lazy memoized scoped parts read (session_id IN + message_id dict, ORDER BY message_id, ordinal) guarded by a sqlite_master existence probe (not exception-swallowing); inline non-empty content wins; mdu-51 semantics (reasoning excluded, finalized-only tool events) unchanged; disclosure-note fallback kept; SQL tripwire updated deliberately (FROM session_part == 1) with a dated comment; hermetic 10-node test file pins both row shapes incl. a raw NULL-data row.
+- Consequences: text/tool-derived detectors live again on opencode (live proof 91 text / 229 tool events; review counters match manifest truth); no definition files touched; review counters restored AND correct first try; introspection found no new suggestions. Apply-nows carried to the next loop: 20261201-2, 20261202-1, 20261203-1 (commit-row reconcile at commit), 20261203-2.
