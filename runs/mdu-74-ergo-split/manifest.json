@@ -1,0 +1,112 @@
+{
+  "mdu_id": "mdu-74-ergo-split",
+  "title": "Ergo orchestrator split on personal AWS Bedrock",
+  "status": "completed",
+  "harness": "opencode",
+  "started_at": "2026-12-10T03:12:36Z",
+  "completed_at": "2026-12-10T05:23:47Z",
+  "phases": [
+    {
+      "phase": "design",
+      "agent": "architect",
+      "model_tier": "premium",
+      "outcome": "pass",
+      "notes": "docs/design/mdu-74-ergo-split.md (D1-D7) by architect (opencode-go/glm-5.3); session-start probes recorded 2026-12-10 (20261202-1): glm-5.3/mimo-v2.6-flash/deepseek-v4.1-flash exact-OK; user rulings locked: profile us.amazon.ergo-1.0, output limit 32768, AWS steps pre-approved; D2 corrected live 2026-12-10 (V2 providers shape), D6 storage reworked per user ruling (secret file + 1-line source)"
+    },
+    {
+      "phase": "implement",
+      "agent": "devops",
+      "model_tier": "mid",
+      "outcome": "pass",
+      "notes": "AWS IAM (opencode-go/mimo-v2.6-flash): user ergo-orchestrator + inline policy ergo-orchestrator-invoke on live ARNs (us-east-1 literal region, per the paste-live-ARNs rule; watch closed \u2014 smoke 200), CallWithBearerToken on *, zero access keys, read-back identical; account 273605041241 confirmed before every call"
+    },
+    {
+      "phase": "implement",
+      "agent": "just-code",
+      "model_tier": "budget",
+      "outcome": "pass",
+      "notes": "base validator exemption mechanism (opencode-go/deepseek-v4.1-flash): load_model_exemptions, census + model-refs consult the set, absent file byte-identical, malformed fail-closed; suite 1133 green; 15-case smoke matrix"
+    },
+    {
+      "phase": "implement",
+      "agent": "just-code",
+      "model_tier": "budget",
+      "outcome": "pass",
+      "notes": "overlay half (opencode-go/deepseek-v4.1-flash, derived-from base sha 69ed091): overlays/opencode-provider.json, merge_opencode.py --overlay-provider, build.sh wiring + copy_model_exemptions, overlays/model-exemptions.json, opencode.json ergo-orchestrator row (permissions mirrored verbatim), overlays/prompts/ergo-orchestrator.md (6 D3 deltas + inlined snippets); ./build.sh exit 0 (45 agents all paid); 3 expected count-pin failures handed to test-agent"
+    },
+    {
+      "phase": "test",
+      "agent": "test-agent",
+      "model_tier": "mid",
+      "outcome": "pass",
+      "notes": "opencode-go/deepseek-v4.1-flash (store-verified 2026-12-10 introspection): base tests/test_mdu_74_census_exemptions.py (23 pins) + overlay tests/test_mdu_74_overlay.py (10 pins); 3 stale count-pins updated with dated exemption tuple (LIVE_OK_MODELS kept honest); base 1156/0/0, overlay 409/0; 3 mutation spot-checks non-vacuous, trees byte-clean"
+    },
+    {
+      "phase": "review",
+      "agent": "code-reviewer",
+      "model_tier": "mid",
+      "outcome": "pass",
+      "notes": "opencode-go/mimo-v2.6-flash, APPROVE: fail-closed integrity traced clean, secrets clean, deploy-safety clean, base boundary clean, permissions mirror verbatim; 3 LOW nits \u2014 #1 date-format folded via fix child, #2 accepted-as-is (test-covered), #3 commit hygiene at commit time"
+    },
+    {
+      "phase": "test",
+      "agent": "just-code",
+      "model_tier": "budget",
+      "outcome": "pass",
+      "notes": "nit fold (opencode-go/deepseek-v4.1-flash): loader requires YYYY-MM-DD fullmatch on entry dates (fail-closed); pin asserts exact error text; base suite 1157 passed (fix_iterations 1)"
+    },
+    {
+      "phase": "deploy",
+      "agent": "devops",
+      "model_tier": "mid",
+      "outcome": "pass",
+      "notes": "opencode-go/mimo-v2.6-flash: both probe gates exit 0 (bedrock row warn-only, reports refreshed); builds exit 0; dry-run clean then deploy.sh --force exit 0; installed checks 4/4 + installed prompts dir; opencode debug agents loads; grok-xai gate green (41 grok + 45 claude)"
+    },
+    {
+      "phase": "implement",
+      "agent": "just-code",
+      "model_tier": "budget",
+      "outcome": "pass",
+      "notes": "fix cycle 2 (opencode-go/deepseek-v4.1-flash): legacy provider shape (npm/options/top-level apiKey) proven dead on opencode v2.4.3 ('Authorization header is missing'); rewritten to live-proven V2 shape (providers plural + package + settings.apiKey env-ref + model-level limit.output 32768); overlay suite 410 green incl. no-legacy-shape pin; design D2 dated correction (fix_iterations 2)"
+    },
+    {
+      "phase": "deploy",
+      "agent": "devops",
+      "model_tier": "mid",
+      "outcome": "pass",
+      "notes": "redeploy (opencode-go/mimo-v2.6-flash): probe gate exit 0 refreshed, dry-run clean, --force exit 0, installed V2-shape verification all fields exact, no singular provider key, config loads"
+    },
+    {
+      "phase": "validate",
+      "agent": "qa",
+      "model_tier": "mid",
+      "outcome": "pass",
+      "notes": "opencode-go/mimo-v2.6-flash (store-verified 2026-12-10 introspection): QA GRADE PASS round 1 on all 6 ACs (account re-verified 273605041241; suites re-run 1157+410 both pre/post build; builds both exit 0 base-first; installed config fields independently verified; both-tree secret greps clean incl. the actual token value; DEFECT-1 LOW folded \u2014 2 design-doc scan FPs reworded, scan exit 0; INFO-3 folded \u2014 restart rule now in D6; curl re-run blocked by harness deny rules, graded on recorded smoke evidence)"
+    }
+  ],
+  "fix_iterations": 2,
+  "autonomy_level": 3,
+  "verification": {
+    "build": true,
+    "tests_passed": 1567,
+    "tests_total": 1567,
+    "qa_grade": "PASS",
+    "ci_green": null
+  },
+  "artifacts": [
+    "docs/design/mdu-74-ergo-split.md",
+    "runs/mdu-74-ergo-split/probe-evidence.md",
+    "runs/mdu-74-ergo-split/smoke.md",
+    "runs/mdu-74-ergo-split/exit-proof.md",
+    "scripts/lib/validate.py",
+    "scripts/lib/model_registry.py",
+    "tests/test_mdu_74_census_exemptions.py",
+    "../opencode_agents/overlays/opencode-provider.json",
+    "../opencode_agents/overlays/model-exemptions.json",
+    "../opencode_agents/overlays/prompts/ergo-orchestrator.md",
+    "../opencode_agents/scripts/lib/merge_opencode.py",
+    "../opencode_agents/opencode.json",
+    "../opencode_agents/tests/test_mdu_74_overlay.py"
+  ],
+  "summary": "Ergo orchestrator live on personal AWS Bedrock: IAM user + minimal policy, deploy-safe V2-shape provider block, overlay-only ergo-orchestrator agent, smoke 200/OK, real-task exit proof via --standalone, QA PASS 6/6; shared-service restart rule documented."
+}

@@ -551,16 +551,115 @@ def validate_schema(
     return errors, True
 
 
-def validate_model_refs(build_dir: Path, snapshot_path: Path) -> list[str]:
-    """Validate every agent model reference in build_dir/opencode.json."""
+#: Optional dated model exemptions (MDU-74 D4, mechanism added 2026-12-10).
+#: The public base repo ships the loader with zero entries; an overlay build
+#: copies its personal entries to ``<build_dir>/model-exemptions.json``. An
+#: absent file leaves validation output byte-identical.
+MODEL_EXEMPTIONS_FILE = "model-exemptions.json"
+MODEL_EXEMPTION_KEYS = frozenset({"model", "date", "reason"})
+
+
+def load_model_exemptions(build_dir: Path) -> tuple[set[str], list[str]]:
+    """Load and strictly validate ``<build_dir>/model-exemptions.json``.
+
+    Returns ``(exempt_models, errors)``. The file is optional: when absent the
+    result is ``(set(), [])``, so base validation output is unchanged. Its top
+    level is a JSON array of ``{"model", "date", "reason"}`` objects (a
+    ``{"exemptions": [...]}`` wrapper is also accepted); every entry must carry
+    exactly those keys with non-empty string values, and ``date`` must be
+    ``YYYY-MM-DD``. Only an entry whose
+    ``model`` equals an agent's model string EXACTLY — full-string equality,
+    no globs, no case folding — exempts that agent.
+
+    Fail closed: malformed JSON, a wrong shape, missing/extra/empty keys, or an
+    entry that matches no agent model drops *every* exemption and returns
+    errors. A bad file never silently passes.
+    """
+    path = build_dir / MODEL_EXEMPTIONS_FILE
+    if not path.is_file():
+        return set(), []
+    prefix = f"{MODEL_EXEMPTIONS_FILE}:"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return set(), [f"{prefix} invalid JSON: {exc}"]
+    if isinstance(data, dict) and set(data) == {"exemptions"}:
+        data = data["exemptions"]
+    if not isinstance(data, list):
+        return set(), [f"{prefix} top level must be a JSON array of entries"]
+
+    errors: list[str] = []
+    exempt: set[str] = set()
+    for index, entry in enumerate(data):
+        where = f"{prefix} entry {index}"
+        if not isinstance(entry, dict):
+            errors.append(f"{where} is not an object")
+            continue
+        if set(entry) != MODEL_EXEMPTION_KEYS:
+            errors.append(
+                f"{where} must have exactly the keys "
+                f"{sorted(MODEL_EXEMPTION_KEYS)}; found {sorted(entry)}"
+            )
+            continue
+        bad_value = False
+        for key in sorted(MODEL_EXEMPTION_KEYS):
+            value = entry[key]
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{where} '{key}' must be a non-empty string")
+                bad_value = True
+        if not bad_value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"]):
+            errors.append(
+                f"{where} 'date' must be YYYY-MM-DD, found {entry['date']!r}"
+            )
+            bad_value = True
+        if bad_value:
+            continue
+        exempt.add(entry["model"])
+
+    if errors:
+        return set(), errors
+
     config_path = build_dir / "opencode.json"
     if not config_path.is_file():
-        return ["missing opencode.json for model registry check"]
+        return exempt, []
+    try:
+        used = {model for _, model in find_model_refs(config_path)}
+    except json.JSONDecodeError:
+        # The census and model-ref checks report the bad config themselves.
+        return exempt, []
+    for model in sorted(exempt - used):
+        errors.append(
+            f"{prefix} entry for model '{model}' matches no agent model "
+            "(stale exemption)"
+        )
+    if errors:
+        return set(), errors
+    return exempt, []
+
+
+def validate_model_refs(
+    build_dir: Path,
+    snapshot_path: Path,
+    exempt_models: set[str] | None = None,
+) -> list[str]:
+    """Validate every agent model reference in build_dir/opencode.json.
+
+    ``exempt_models`` carries the dated exact-match exemptions (MDU-74 D4).
+    ``None`` loads ``<build_dir>/model-exemptions.json`` here, so direct callers
+    stay fail-closed; ``main`` loads once and passes the validated set to both
+    this check and the paid census.
+    """
+    errors: list[str] = []
+    if exempt_models is None:
+        exempt_models, errors = load_model_exemptions(build_dir)
+    config_path = build_dir / "opencode.json"
+    if not config_path.is_file():
+        return errors + ["missing opencode.json for model registry check"]
     if not snapshot_path.is_file():
-        return [f"model registry snapshot not found: {snapshot_path}"]
+        return errors + [f"model registry snapshot not found: {snapshot_path}"]
     registry = load_registry(snapshot_path)
     refs = find_model_refs(config_path)
-    return check_models(registry, refs)
+    return errors + check_models(registry, refs, exempt_models)
 
 
 #: Providers that count as paid: the OpenCode Go subscription and the user's
@@ -571,14 +670,22 @@ PAID_PROVIDER_PREFIXES = ("opencode-go/", "xai/")
 FREE_MODEL_TOKENS = re.compile(r"\bbig-pickle\b|[A-Za-z0-9][A-Za-z0-9._/-]*-free\b")
 
 
-def validate_paid_census(build_dir: Path) -> list[str]:
+def validate_paid_census(
+    build_dir: Path, exempt_models: set[str] | None = None
+) -> list[str]:
     """Fail closed unless every agent in build_dir/opencode.json is paid (MDU-40).
 
     (a) every agent model starts with ``opencode-go/`` or ``xai/`` — there is
-        no free tier left to fall back to;
+        no free tier left to fall back to — unless the model string has a dated
+        exact-match exemption in ``<build_dir>/model-exemptions.json`` (MDU-74
+        D4, 2026-12-10). Exemptions never relax (b) or (c), and never apply to
+        the grok-xAI hard rule (``grok_xai_errors``);
     (b) the raw file text carries neither ``big-pickle`` nor a ``*-free`` model
         token, which catches description drift that a model scan would miss;
     (c) ``default_agent`` is present and names a declared agent.
+
+    ``exempt_models`` ``None`` loads the exemption file here, so direct callers
+    stay fail-closed; ``main`` loads once and passes the validated set.
     """
     config_path = build_dir / "opencode.json"
     if not config_path.is_file():
@@ -589,16 +696,21 @@ def validate_paid_census(build_dir: Path) -> list[str]:
     except json.JSONDecodeError as exc:
         return [f"invalid JSON in opencode.json: {exc}"]
 
+    errors: list[str] = []
+    if exempt_models is None:
+        exempt_models, load_errors = load_model_exemptions(build_dir)
+        errors.extend(load_errors)
+
     agents = config.get("agents")
     if not isinstance(agents, dict) or not agents:
-        return ["opencode.json has no agents object (paid-only census)"]
+        return errors + ["opencode.json has no agents object (paid-only census)"]
 
-    errors: list[str] = []
     for agent, model in find_model_refs(config_path):
-        if not model.startswith(PAID_PROVIDER_PREFIXES):
-            errors.append(
-                f"agent '{agent}' uses non-paid model '{model}' (paid-only census)"
-            )
+        if model.startswith(PAID_PROVIDER_PREFIXES) or model in exempt_models:
+            continue
+        errors.append(
+            f"agent '{agent}' uses non-paid model '{model}' (paid-only census)"
+        )
 
     for token in sorted(set(FREE_MODEL_TOKENS.findall(text))):
         errors.append(
@@ -662,6 +774,11 @@ def main(argv: list[str] | None = None) -> int:
     errors: list[str] = []
     schema_ran = False
 
+    # MDU-74 D4: load dated model exemptions once; malformed/stale files fail
+    # closed and the validated set feeds both the census and the registry check.
+    exempt_models, exemption_errors = load_model_exemptions(build_dir)
+    errors.extend(exemption_errors)
+
     errors.extend(validate_opencode(build_dir))
     errors.extend(validate_grok_agents(build_dir))
     errors.extend(validate_grok_registry_census(build_dir))
@@ -669,8 +786,8 @@ def main(argv: list[str] | None = None) -> int:
     errors.extend(validate_pi_package(build_dir))
     errors.extend(validate_skills(build_dir))
     errors.extend(validate_parity(build_dir))
-    errors.extend(validate_model_refs(build_dir, DEFAULT_SNAPSHOT))
-    errors.extend(validate_paid_census(build_dir))
+    errors.extend(validate_model_refs(build_dir, DEFAULT_SNAPSHOT, exempt_models))
+    errors.extend(validate_paid_census(build_dir, exempt_models))
     schema_errors, schema_ran = validate_schema(build_dir)
     errors.extend(schema_errors)
 

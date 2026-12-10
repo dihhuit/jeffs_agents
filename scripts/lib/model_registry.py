@@ -103,12 +103,24 @@ def find_model_refs(opencode_json_path: Path) -> list[tuple[str, str]]:
     return refs
 
 
-def check_models(registry: set[str], refs: list[tuple[str, str]]) -> list[str]:
-    """Return error strings for any model reference not present in the registry."""
+def check_models(
+    registry: set[str],
+    refs: list[tuple[str, str]],
+    exempt_models: set[str] | frozenset[str] = frozenset(),
+) -> list[str]:
+    """Return error strings for any model reference not present in the registry.
+
+    ``exempt_models`` carries dated exact-match model exemptions loaded from
+    ``<build_dir>/model-exemptions.json`` (MDU-74 D4, mechanism added
+    2026-12-10). It defaults to empty, so every pre-existing caller keeps the
+    original fail-closed behaviour; ``validate.py`` is the only caller that
+    passes a populated set, and only after validating the exemption file itself.
+    """
     errors: list[str] = []
     for agent, model in refs:
-        if model not in registry:
-            errors.append(f"agent '{agent}' references unknown model '{model}'")
+        if model in registry or model in exempt_models:
+            continue
+        errors.append(f"agent '{agent}' references unknown model '{model}'")
     return errors
 
 
