@@ -1,7 +1,7 @@
 # MDU-77 — resume.json emission hardening (boundary-stop non-emission)
 
 Date: 2026-12-11 · Status: design · Backlog row: `FEATURE_BACKLOG.md` MDU-77 (queue head)
-Forensics: `docs/forensics/mdu-77-resume-non-emission.md` (failure mode a+e; requirements R1–R5).
+Forensics: `docs/forensics/mdu-77-resume-non-emission.md` (failure mode (b) for MDU-74; refined (a) for the ergo CS-33a session; requirements R1–R5).
 Scope: design only. Paths repo-relative under `$WORKSPACE/` (base = `open-agent-definitions/`,
 overlay = `opencode_agents/`); the data-fix project lives outside the workspace at
 `~/projects/character_generator`.
