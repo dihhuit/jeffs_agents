@@ -45,8 +45,32 @@ OVERLAY_GROKESTRATOR = (
 
 BASE_MIRRORS = [ORCHESTRATOR_PROMPT, ORCHESTRATOR_GROK]
 
-# Byte authority: design doc D2, copied verbatim.
+# Byte authority: design doc D2 (MDU-72), refreshed by MDU-77 D1 (Edit 2).
 CLAUSE = (
+    "At every resume-block emission — the session-boundary stop, the cache-miss\n"
+    "stop, a checkpoint park — also write that same JSON object, unfenced, to\n"
+    "`resume.json`, replacing the file wholesale on every emission. Write the file\n"
+    "BEFORE ending the turn: file first, then the turn-ending reply — a turn that\n"
+    "ends without the write has lost the emission. The target is the git repo root\n"
+    "of the project the MDU ran in — the repo holding this MDU's branch and commit,\n"
+    "even when the session cwd sits outside it (a workspace parent whose repo is a\n"
+    "subdirectory); the cwd itself is the target only when it is that repo root or\n"
+    "the project has no git repo at all; never the agent-definitions repo. Leave\n"
+    "`resume.json` untracked or, where a past session tracked it, unstaged:\n"
+    "never `git add`, commit, or list it in a run manifest's committed artifacts, do\n"
+    "not edit any `.gitignore` for it, and treat any HEAD copy as stale by design —\n"
+    "only the working-tree copy is live. It is a convenience copy for the next\n"
+    "session to read or paste; the fenced block in your reply remains the canonical\n"
+    "emission."
+)
+
+CLAUSE_OPENING = "At every resume-block emission"
+CLAUSE_ANCHOR = "The resume block you write must be the canonical shape"
+CLAUSE_CLOSER = "Emit-strict is emission-only"
+
+# Pre-MDU-77 bytes, kept only to recognize an overlay sibling still awaiting the
+# overlay phase. Never asserted as valid policy.
+OLD_CLAUSE = (
     "At every resume-block emission — the session-boundary stop, the cache-miss\n"
     "stop, a checkpoint park — also write that same JSON object, unfenced, to\n"
     "`resume.json` in the project directory (the session's cwd, not the\n"
@@ -57,10 +81,6 @@ CLAUSE = (
     "your reply remains the canonical emission."
 )
 
-CLAUSE_OPENING = "At every resume-block emission"
-CLAUSE_ANCHOR = "The resume block you write must be the canonical shape"
-CLAUSE_CLOSER = "Emit-strict is emission-only"
-
 JSON_FENCE = re.compile(r"```json\n(.*?)\n[ \t]*```", re.S)
 
 # Untracked invariants the clause must state (AC-4), case-insensitive.
@@ -70,6 +90,10 @@ UNTRACKED_PHRASES = [
     "commit",
     "manifest's committed artifacts",
     "`.gitignore`",
+    # MDU-77 D1 additions (R2 timing, R4 tracked-stale carve-out).
+    "BEFORE ending the turn",
+    "stale by design",
+    "unstaged",
 ]
 
 
@@ -129,6 +153,11 @@ def test_ac_1a_clause_appears_exactly_once(path: Path) -> None:
 )
 def test_ac_1a_overlay_clause_appears_exactly_once() -> None:
     text = OVERLAY_GROKESTRATOR.read_text(encoding="utf-8")
+    if OLD_CLAUSE in text and CLAUSE not in text:
+        pytest.skip(
+            "grokestrator.md still carries the pre-MDU-77 clause bytes; "
+            "the overlay phase lands the new clause and flips this pin"
+        )
     assert text.count(CLAUSE) == 1, (
         f"grokestrator.md: the D2 clause must appear exactly once "
         f"(found {text.count(CLAUSE)})"

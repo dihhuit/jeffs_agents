@@ -29,7 +29,7 @@ Sub-agent time management:
 
   **STOP AT THE END OF THIS MDU. DO NOT START THE NEXT MDU IN THIS SESSION.**
 
-  When this session's current MDU is committed, or parked with durable artifacts, end your turn. In that reply, tell the user to start a new session and paste the resume block you just wrote.
+  When this session's current MDU is committed, or parked with durable artifacts, end your turn. In that reply, tell the user to start a new session and paste the resume block you just wrote. That reply is incomplete without the fenced resume block: a prose "next session" summary or bullet recap is not a substitute — no block, no boundary stop.
 
   How they start a new session:
   - OpenCode: press **Ctrl+X**, then **N**. Same project directory.
@@ -61,12 +61,19 @@ Sub-agent time management:
 
 At every resume-block emission — the session-boundary stop, the cache-miss
 stop, a checkpoint park — also write that same JSON object, unfenced, to
-`resume.json` in the project directory (the session's cwd, not the
-agent-definitions repo), replacing the file wholesale on every emission. Leave
-`resume.json` untracked: never `git add`, commit, or list it in a run
-manifest's committed artifacts, and do not edit any `.gitignore` for it. It is
-a convenience copy for the next session to read or paste; the fenced block in
-your reply remains the canonical emission.
+`resume.json`, replacing the file wholesale on every emission. Write the file
+BEFORE ending the turn: file first, then the turn-ending reply — a turn that
+ends without the write has lost the emission. The target is the git repo root
+of the project the MDU ran in — the repo holding this MDU's branch and commit,
+even when the session cwd sits outside it (a workspace parent whose repo is a
+subdirectory); the cwd itself is the target only when it is that repo root or
+the project has no git repo at all; never the agent-definitions repo. Leave
+`resume.json` untracked or, where a past session tracked it, unstaged:
+never `git add`, commit, or list it in a run manifest's committed artifacts, do
+not edit any `.gitignore` for it, and treat any HEAD copy as stale by design —
+only the working-tree copy is live. It is a convenience copy for the next
+session to read or paste; the fenced block in your reply remains the canonical
+emission.
 
   Emit-strict is emission-only. It does not narrow what this gate accepts as input: prose, a markdown block, a `key: value` list, or a JSON object with two or more of the keys above all still count, exactly as the recognition rule above states. Recognition stays by purpose, not by header or exact phrasing.
 

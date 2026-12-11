@@ -82,6 +82,13 @@
       "model_tier": "mid",
       "outcome": "pass",
       "notes": "opencode-go/mimo-v2.6-flash (store-verified 2026-12-10 introspection): QA GRADE PASS round 1 on all 6 ACs (account re-verified 273605041241; suites re-run 1157+410 both pre/post build; builds both exit 0 base-first; installed config fields independently verified; both-tree secret greps clean incl. the actual token value; DEFECT-1 LOW folded \u2014 2 design-doc scan FPs reworded, scan exit 0; INFO-3 folded \u2014 restart rule now in D6; curl re-run blocked by harness deny rules, graded on recorded smoke evidence)"
+    },
+    {
+      "phase": "commit",
+      "agent": "orchestrator",
+      "model_tier": "budget",
+      "outcome": "pass",
+      "notes": "base def6d3e + overlay 49e2c33 pushed to main; secret gates exit 0 both repos; prompt-regression gate 7/7 base; base suite 1157 + overlay 410 green at commit; staged file lists explicit (runs/ manifest via -f; overlay session-introspect build drift excluded per review nit #3)"
     }
   ],
   "fix_iterations": 2,

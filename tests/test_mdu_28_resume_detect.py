@@ -171,7 +171,14 @@ def test_gate_section_spans_are_byte_identical() -> None:
     # still compared; in the workspace all three must match exactly.
     files = list(BASE_ORCHESTRATOR_FILES)
     if OVERLAY_GROKESTRATOR.exists():
-        files.append(OVERLAY_GROKESTRATOR)
+        # MDU-77 edits the gate span in the base first; until the overlay phase
+        # lands the same bytes, the overlay still carries the pre-MDU-77 span
+        # and is excluded here (tests/test_mdu_77_resume_emission.py pins the
+        # overlay carriers tolerantly, and the overlay suite pins them strictly).
+        if "incomplete without the fenced resume block" in OVERLAY_GROKESTRATOR.read_text(
+            encoding="utf-8"
+        ):
+            files.append(OVERLAY_GROKESTRATOR)
     assert len(files) >= 2, "need at least the two base orchestrator files"
 
     spans = {path: _gate_span(path) for path in files}

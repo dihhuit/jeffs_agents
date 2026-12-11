@@ -65,17 +65,21 @@ still exits 0, and the warning names the rename that slipped in.
 
 ## The `resume.json` sidecar
 
-Every resume-block emission is also written, unfenced, to `resume.json` in the
-project directory — the session's cwd, not the agent-definitions repo. The file
-carries the same JSON object as the fenced reply and is replaced wholesale on
-each emission; there is no merge, append, or rotation, so the file always equals
-the latest block.
+Every resume-block emission is also written, unfenced, to `resume.json` before
+the turn ends — file first, then the reply. The target is the git repo root of
+the project the MDU ran in; the cwd applies only when it is that repo root or
+the project has no git repo; never the agent-definitions repo. The file carries
+the same JSON object as the fenced reply and is replaced wholesale on each
+emission; there is no merge, append, or rotation, so the file always equals the
+latest block.
 
 The fenced block in the reply stays canonical: `resume.json` is a convenience
 copy the next session can read or paste. Leave it untracked — never `git add`,
 commit, or list it in a run manifest's committed artifacts, and do not add it to
 `.gitignore`. The visible-but-untracked state is intentional: it keeps the
-sidecar's presence honest without turning it into committed policy.
+sidecar's presence honest without turning it into committed policy. Where an
+older session already tracked the file, leave the update unstaged and treat the
+HEAD copy as stale by design; only the working-tree copy is live.
 
 Both forms validate with the same tool: a path to `resume.json`, or the inline
 JSON text of the reply.
