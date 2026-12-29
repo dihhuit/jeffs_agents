@@ -51,7 +51,7 @@ Feasibility of overlay-only: build step 4 adds root `prompts/*.md` and `opencode
 3. **AC-3** `mimorchestrator` exists ONLY in the overlay: present in overlay `opencode.json` + the `mimorchestrator.md` prompt under `overlays/prompts/`, absent from base sources and base build output; overlay pin test green; both build validators exit 0.
 4. **AC-4** Deploy: probe gate exit 0 (both Go models live); `deploy.sh` dry-run and `--force` exit 0; installed==build byte-identity includes `mimorchestrator`; deployed orchestrator model confirmed `opencode-go/deepseek-v4.1-flash`.
 5. **AC-5** Full suites green in both repos; run manifest complete per the inline contract with `qa_grade` PASS and matching top-level `model` field; secret-scrub checklist applied to both commits.
-6. **AC-6** Memory books: `decisions.md` ADR-lite entry (user ruling), `project.md` fact line (orchestrator primary = deepseek-v4.1-flash since MDU-79), workspace `AGENTS.md` backlog line updated (MDU-79 done, MDU-78 back to queue head).
+6. **AC-6** Memory books: `decisions.md` ADR-lite entry (user ruling), `project.md` fact line (orchestrator primary = deepseek-v4.1-flash since MDU-79), workspace `AGENTS.md` backlog line updated (MDU-79 done, MDU-80 becomes queue head, MDU-78 stays behind MDU-80).
 
 ## 7. Risks / notes
 
