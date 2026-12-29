@@ -1,7 +1,7 @@
 ---
 type: decisions
 created: 2026-10-27T13:24:20Z
-updated: 2026-12-29T15:51:49Z
+updated: 2026-12-29T17:49:08Z
 ---
 
 # Decision log
@@ -263,3 +263,13 @@ updated: 2026-12-29T15:51:49Z
 - Context: user ruling 2026-12-18 — move the OpenCode orchestrator off glm-5.3-flash, and add an overlay-only experiment clone on MiMo-V2.6-Flash.
 - Decision: base orchestrator model is opencode-go/deepseek-v4.1-flash (description tail Go budget). mimorchestrator, spelled with one o, is overlay-only and OpenCode-only on opencode-go/mimo-v2.6-flash. Its prompt is a byte copy of the base orchestrator prompt. grokestrator and ergo-orchestrator stay as they are.
 - Consequences: the installed OpenCode orchestrator is deepseek-v4.1-flash. glm-5.3-flash stays on the rotation list only. MDU-80 is the next queue head. MDU-78 stays behind MDU-80.
+
+## 2026-12-29 — Horizon agents use a stall guard and a 500-step fuse (mdu-80)
+- Context: the user wanted long-horizon goal agents without the 50-step cap, and a brake so a stuck agent does not run without limit.
+- Decision: grok-horizon, horizon, and ergo-horizon drop the 50-step cap. Two work cycles with no new artifact stop the agent. A 500-step fuse stops it even if work is still landing. Children keep their own 50-step caps. grok-horizon is Grok-only and is on GROK_CENSUS_ALLOWLIST. Go model stays opencode-go/deepseek-v4.1-flash.
+- Consequences: these three prompts are full-file overlays, so safety lines are copied into the body. The next queue head is MDU-78 (analysis only). Base b8ce3b4. Overlay 25feb88.
+
+## 2026-12-29 — No skill extraction from repeated agent text (mdu-78)
+- Context: repeated instruction blocks across base and overlay definitions looked like skill candidates. The user accepted a no-extraction result.
+- Decision: keep the blocks inline. Orchestrator-family copies are parity. Same-role mirrors are parity. Always-on safety, permission, and identity text stays in the prompt because skills load on demand and Claude deploy does not install skills. Overlay snippets remain the always-on sharing path.
+- Consequences: report docs/design/mdu-78-skill-extraction-analysis.md. Base commit 2f52a60. No definition or skill edits. The backlog queue is empty.

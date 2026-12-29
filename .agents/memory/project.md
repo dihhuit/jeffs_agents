@@ -1,7 +1,7 @@
 ---
 type: project
 created: 2026-10-27T13:24:20Z
-updated: 2026-12-29T15:51:49Z
+updated: 2026-12-29T17:49:08Z
 ---
 
 # Project facts — open-agent-definitions (base agent-team repo)
@@ -182,3 +182,9 @@ updated: 2026-12-29T15:51:49Z
 
 ## 2026-12-29 (mdu-79)
 - OpenCode orchestrator primary is opencode-go/deepseek-v4.1-flash since MDU-79 (user ruling 2026-12-18). Overlay experiment clone mimorchestrator is OpenCode-only on opencode-go/mimo-v2.6-flash. glm-5.3-flash remains on the rotation list and is not the orchestrator.
+
+## 2026-12-29 (mdu-80)
+- Overlay-only horizon agents: grok-horizon (Grok profile model grok-4.7, no OpenCode row, census allowlist dated 2026-12-29), horizon (opencode-go/deepseek-v4.1-flash), ergo-horizon (bedrock-runtime/us.amazon.ergo-1.0, existing exemption row, no new row). Full-file bodies do not inherit snippets. Stall guard is two cycles with no durable artifact other than horizon-plan.md unless a checklist item closed. Tool-step fuse is 460/500. Children keep the 50-step cap. Go probe 2026-12-29: OK, self-reported checkpoint 1214.
+
+## 2026-12-29 (mdu-78)
+- Skill extraction was analyzed and rejected. Claude deploy copies agent markdown only; skills install for OpenCode and Grok. Overlay global snippets are the always-on share path, and full-file overrides do not get those snippets re-applied. Report: docs/design/mdu-78-skill-extraction-analysis.md.
