@@ -183,8 +183,9 @@ def test_census_passes_on_real_tree() -> None:
 
 
 def test_census_allowlist_keys() -> None:
-    assert set(validate.GROK_CENSUS_ALLOWLIST.keys()) == {"research"}
+    assert set(validate.GROK_CENSUS_ALLOWLIST.keys()) == {"research", "grok-horizon"}
     assert "2026-10-31" in validate.GROK_CENSUS_ALLOWLIST["research"]
+    assert "2026-12-29" in validate.GROK_CENSUS_ALLOWLIST["grok-horizon"]
 
 
 # ---------------------------------------------------------------------------

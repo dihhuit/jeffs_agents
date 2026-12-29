@@ -246,6 +246,7 @@ GROK_CENSUS_ALLOWLIST: dict[str, str] = {
     # decision. Registering the agent or deleting both files retires this
     # entry.
     "research": "2026-10-31 (MDU-45): MDU-40 removed the opencode.json agent; files retained pending retire-or-register",
+    "grok-horizon": "2026-12-29 (MDU-80): Grok-Code-only profile, no OpenCode row",
 }
 
 

@@ -749,7 +749,7 @@ Each MDU above is sized for the repo's own orchestrator to complete in one close
 
 ### MDU-78 · Skill-extraction analysis across base + overlay agent definitions
 
-- **Status:** Open — queued 2026-12-12 (user-directed; analysis-first; no agent-definition or skill edits in this MDU). Sequence as of 2026-12-29: behind MDU-79 and behind MDU-80.
+- **Status:** Open — queued 2026-12-12 (user-directed; analysis-first; no agent-definition or skill edits in this MDU). Sequence as of 2026-12-29: queue head now that MDU-80 is Done.
 - **Why:** The user suspects that instructions repeated across the base and overlay agent definitions could move into reusable, repeatable skills, simplifying the definitions themselves. The user explicitly wants a real analysis and accepts a no-extraction conclusion: do not refactor merely because extraction sounds attractive.
 - **Description:** Analysis-only MDU. Inventory the live agent-definition sources in BOTH repos — base `prompts/` and `grok/agents/`; overlay `prompts/`, `grok/agents/`, `overlays/prompts/`, and `overlays/grok/agents/` — and classify each file as live source, generated copy, or dead/shadow copy using the build-precedence rules (do not propose edits to generated or dead copies). Inventory the existing skills (base `skills/`, overlay `skills/`) and every prompt-to-skill load reference. Census repeated instruction blocks with file:line evidence; distinguish byte-identical text, near-duplicates with role-specific variants, and one-off rules. For each candidate decide: extract into an existing skill, create a new skill, or keep inline. Evaluate always-on versus on-demand behavior, progressive-disclosure/load reliability, OpenCode/Grok/Claude skill availability, net context/simplification benefit, cross-harness parity, and test/pin/byte-authority/build/deploy impact. Role identity, permission boundaries, and safety rules that must always be present are not extraction candidates merely because they repeat. Write the report to `docs/design/mdu-78-skill-extraction-analysis.md`. If extraction is worthwhile, propose follow-up implementation MDU(s) with exact targets and gates; otherwise record a no-op rationale and stop. Any implementation is a separate user-approved follow-up, not part of MDU-78.
 - **Acceptance criteria:**
@@ -771,9 +771,9 @@ Each MDU above is sized for the repo's own orchestrator to complete in one close
 - **Suggested agents:** just-code (budget), code-reviewer (mid), test-agent (budget), devops (mid), qa (mid).
 - **Dependencies:** none. Global-regions privacy setting required for DeepSeek on Go (user-side, verify if the model disappears from the picker).
 
-### MDU-80 · Long-horizon goal agents — Grok, OpenCode Go, and Ergo (queue head)
+### MDU-80 · Long-horizon goal agents — Grok, OpenCode Go, and Ergo
 
-- **Status:** Open — queue head as of 2026-12-29. MDU-79 is done. Do not start in the MDU-79 session.
+- **Status:** Done — 2026-12-29 (QA PASS AC-1 through AC-6; grok-horizon, horizon, and ergo-horizon are overlay-only; stall guard plus a 500-step fuse; Go probe OK, self-reported checkpoint 1214; base 1182/1182 and overlay 471/471; probe gate green; deploy --force, installed matches build.)
 - **Why:** The stack is optimized to minimize token cost per task by avoiding re-sent context (resume blocks, MDU grain, one MDU per session). The user wants one experiment that works the other way: long-horizon, multi-turn development at goal grain. The agent takes a goal, writes its own plan and work breakdown, delegates to sub-agents, and iterates until the goal is complete. It is not constrained by the MDU loop. Recent agent work is aimed at this shape, and the user wants a surface to try it without replacing the MDU orchestrators.
 - **Placement:** Overlay-only. All three agents are a personal experiment. Ergo cannot live in the public base. A "skip the MDU loop" primary does not belong in the shareable team. Do not add these names to base `opencode.json`, base `prompts/`, or base `grok/agents/`. Do not edit `orchestrator`, `grokestrator`, `ergo-orchestrator`, or `mimorchestrator`.
 - **Three agents, one behavior:**
