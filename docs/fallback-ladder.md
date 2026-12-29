@@ -55,10 +55,10 @@ Five ids, all `opencode-go/*`, all answering live as of 2026-12-04:
 
 | Model | Verified by |
 | --- | --- |
-| deepseek-v4.1-flash | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
+| deepseek-v4.1-flash | live by construction — this repo's orchestrator runs on it (MDU-79); 2026-12-29 exact-OK probe |
 | glm-5.3 | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
-| glm-5.3-flash | live by construction — this repo's orchestrator runs on it (MDU-75) |
-| mimo-v2.6-flash | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
+| glm-5.3-flash | rotation-list-only (no longer the orchestrator; MDU-79) |
+| mimo-v2.6-flash | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK`; re-probed exact-OK 2026-12-29 |
 | mimo-v2.6-pro | MDU-75 design-time probe, 2026-12-04T01:33Z, exact `OK` |
 
 The union is exactly the list in the block. Probe artefacts: the MDU-75 probe

@@ -36,7 +36,7 @@ wording and prices describe the 2026-10-24 audit, not the post-retarget pins.
 
 | Agent            | Model                    |
 |------------------|--------------------------|
-| `orchestrator`   | `opencode-go/mimo-v2.6-flash` |
+| `orchestrator`   | `opencode-go/deepseek-v4.1-flash` (orchestrator primary as of MDU-79, 2026-12-29; exact-OK that day) |
 
 ## Research (paid)
 
@@ -134,7 +134,7 @@ actual spend.
 | `opencode-go/kimi-k2.7-code`     | mid (`just-code-mid`, `test-agent-pro`, `qa-pro`, `ui-ux-designer-pro`) | 0.95 | 4.00 | 0.19         | 68% input / 91% output        | Cheapest model already carrying pro-slot work (test/QA/UI). Code-specialised mid tier; not established for architecture/security judgement. |
 | `opencode-go/deepseek-v4-pro`    | not used                                                   | 0.66         | 1.98          | 0.022             | 47% input / 45% output        | General-purpose pro-shaped candidate, but no capability evidence in this repo for ADR-grade design or security review. |
 | `opencode-go/mimo-v2.6-pro`      | not used                                                   | 0.435        | 0.87          | 0.003625          | 31% input / 20% output        | Cheapest general-purpose pro-shaped candidate; same capability-evidence gap, and cache-read pricing implies a different usage mix. |
-| `opencode-go/glm-5.3-flash`      | not used                                                   | 0.15         | 0.50          | 0.03              | ~11% input / 11% output       | Flash tier. Below the reasoning level these agents are selected for. |
+| `opencode-go/glm-5.3-flash`      | not used (MDU-79, 2026-12-29: rotation-list-only; no longer orchestrator primary) | 0.15         | 0.50          | 0.03              | ~11% input / 11% output       | Flash tier. Below the reasoning level these agents are selected for. |
 
 ### Fit assessment
 

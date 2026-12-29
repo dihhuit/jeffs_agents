@@ -761,9 +761,9 @@ Each MDU above is sized for the repo's own orchestrator to complete in one close
 - **Suggested agents:** explore (source/skill census), architect (candidate analysis + report), code-reviewer (evidence and recommendation review), test-agent (re-run the census or spot-check candidate evidence), qa (validate). No implementation/deploy slice.
 - **Dependencies:** none.
 
-### MDU-79 · Orchestrator primary repoint to DeepSeek V4.1 Flash 1017 + overlay-only `mimorchestrator` on MiMo-V2.6-Flash (queue head)
+### MDU-79 · Orchestrator primary repoint to DeepSeek V4.1 Flash 1017 + overlay-only `mimorchestrator` on MiMo-V2.6-Flash
 
-- **Status:** Open — queued 2026-12-18 (user-directed; jumps ahead of MDU-78 per user instruction). Design committed: `docs/design/mdu-79-orchestrator-repoint-deepseek.md`.
+- **Status:** Done — 2026-12-29 (QA PASS AC-1 through AC-6; orchestrator is opencode-go/deepseek-v4.1-flash; overlay mimorchestrator is opencode-go/mimo-v2.6-flash; base 1182/1182 and overlay 458/458; probe gate green; deploy --force with installed matching build. Commit SHAs are added in the follow-up line after both repos are pushed.)
 - **Why:** User-directed model choice, grounded in this session's research: DeepSeek V4.1 Flash 1017 scores 70.6 overall on BenchLM (Supported, 34 source families) vs GLM-5.3-Flash's 57.8, with the highest raw Go Plus limits on the plan (86,700 est. req/5h, $200/mo allowance) and user-confirmed headroom (caps never approached). MiMo-V2.6-Flash (62.4 overall at $0.14/$0.28 per 1M, best quality-per-token-dollar in the lineup) backs an experiment clone so the user can A/B orchestrators.
 - **Repoint ruling:** user ruling 2026-12-18 — orchestrator primary → `opencode-go/deepseek-v4.1-flash`; `mimorchestrator` (exactly one 'o') overlay-only on `opencode-go/mimo-v2.6-flash`, OpenCode-only (no Grok mirror). Overlay-only confirmed feasible without re-architecting (new agent name → build adds it; step 4 of build precedence).
 - **Description:** Repoint base `opencode.json` orchestrator model + description; retarget the MDU-47 orchestrator-model pin test (its lines 240-241) instead of deleting it; update `docs/fallback-ladder.md` "live by construction" row and `docs/model-registry.md`; verify `config/model-registry.txt` coverage. Overlay: add the `mimorchestrator.md` prompt under `overlays/prompts/` (byte-copy of the post-repoint base orchestrator prompt) + overlay root `opencode.json` agent entry (mode primary, MiMo-V2.6-Flash) + overlay pin test proving base build lacks the agent. Design-time exact-OK probes of both Go models before any config change. Two-repo loop, base first.
@@ -771,9 +771,9 @@ Each MDU above is sized for the repo's own orchestrator to complete in one close
 - **Suggested agents:** just-code (budget), code-reviewer (mid), test-agent (budget), devops (mid), qa (mid).
 - **Dependencies:** none. Global-regions privacy setting required for DeepSeek on Go (user-side, verify if the model disappears from the picker).
 
-### MDU-80 · Long-horizon goal agents — Grok, OpenCode Go, and Ergo (queued behind MDU-79, ahead of MDU-78)
+### MDU-80 · Long-horizon goal agents — Grok, OpenCode Go, and Ergo (queue head)
 
-- **Status:** Open — queued 2026-12-29 (user-directed). Record only. Do not design or implement until MDU-79 is done.
+- **Status:** Open — queue head as of 2026-12-29. MDU-79 is done. Do not start in the MDU-79 session.
 - **Why:** The stack is optimized to minimize token cost per task by avoiding re-sent context (resume blocks, MDU grain, one MDU per session). The user wants one experiment that works the other way: long-horizon, multi-turn development at goal grain. The agent takes a goal, writes its own plan and work breakdown, delegates to sub-agents, and iterates until the goal is complete. It is not constrained by the MDU loop. Recent agent work is aimed at this shape, and the user wants a surface to try it without replacing the MDU orchestrators.
 - **Placement:** Overlay-only. All three agents are a personal experiment. Ergo cannot live in the public base. A "skip the MDU loop" primary does not belong in the shareable team. Do not add these names to base `opencode.json`, base `prompts/`, or base `grok/agents/`. Do not edit `orchestrator`, `grokestrator`, `ergo-orchestrator`, or `mimorchestrator`.
 - **Three agents, one behavior:**

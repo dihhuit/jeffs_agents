@@ -1,7 +1,7 @@
 ---
 type: decisions
 created: 2026-10-27T13:24:20Z
-updated: 2026-12-04T13:40:00Z
+updated: 2026-12-29T15:51:49Z
 ---
 
 # Decision log
@@ -248,3 +248,18 @@ updated: 2026-12-04T13:40:00Z
 - Context: user wanted an orchestrator experiment running amazon.ergo-1.0 from their personal AWS account (safekids profile); Ergo is callable only via cross-region inference profiles with a Bedrock bearer token; the researched provider-block shape turned out dead on the installed opencode.
 - Decision: overlay-only ergo-orchestrator agent on bedrock-runtime/us.amazon.ergo-1.0 (subagent spawns stay opencode-go/xai); provider block in the live-proven V2 shape (providers plural + package openai-compatible + settings.apiKey env-ref + model-level limit.output 32768); base validate.py gains a dated build-tree model-exemptions.json mechanism (exact-match, malformed/stale fail closed, absent file byte-identical, grok-xai rule untouched); key stored in a dedicated 600-perm file under the .aws dir with one backup-safe bashrc source line (user ruling — bashrc stays cross-system safe).
 - Consequences: smoke HTTP 200 content OK first try; exit proof via --standalone completed a real task; the long-lived shared opencode service needs the var in ITS environment (server-process env expansion) — one-line user-side restart rule recorded in D6; new warn 20261209-1 wants installed-version + config-load proof in future config-writing designs; probe gate grades bedrock-runtime warn-only ( Ergo liveness = live evidence, not the gate).
+
+## 2026-12-13 — Cache-miss suggestion 20261110-2 settled warn to high (adhoc-20261110-2-severity)
+- Context: the mdu-73 note kept severity at warn until a no-pause fresh run still missed. The 2026-12-11 adhoc-ergo-dual-emission note recorded cache_miss ×2 on a fresh session with max gap 323s. The user chose this base-log pass and did not type apply the definition diffs.
+- Decision: change the open header from severity warn to high and append one settlement note. Checkbox stays open. No prompt edit. 20261211-5, 20261212-1, and 20261212-2 stay unapplied.
+- Consequences: base commit 247ec5e on main. Pin suites test_mdu_63_guards.py and test_mdu_64_manifest_qa_row.py stayed 65/65. The portfolio behavioral proof is still a later Ergo session.
+
+## 2026-12-29 — Queue a long-horizon goal-agent experiment behind MDU-79 (mdu-80)
+- Context: the user wants one agent surface for long-horizon, multi-turn work at goal grain, unconstrained by the MDU loop, while keeping the MDU orchestrators. Three variants: Grok Code, OpenCode Go, and OpenCode Ergo.
+- Decision: record MDU-80 in FEATURE_BACKLOG.md, sequenced MDU-79 then MDU-80 then MDU-78. Overlay-only. Proposed names grok-horizon, horizon, ergo-horizon. Go default opencode-go/deepseek-v4.1-flash is a recommendation, not a ruling. Do not implement until MDU-79 is done.
+- Consequences: backlog audit still allows the three open rows. MDU-79 AC-6 now hands the queue to MDU-80, not MDU-78. Workspace AGENTS.md queue paragraph updated locally (that file is not in either git repo).
+
+## 2026-12-29 — OpenCode orchestrator primary is DeepSeek V4.1 Flash (mdu-79)
+- Context: user ruling 2026-12-18 — move the OpenCode orchestrator off glm-5.3-flash, and add an overlay-only experiment clone on MiMo-V2.6-Flash.
+- Decision: base orchestrator model is opencode-go/deepseek-v4.1-flash (description tail Go budget). mimorchestrator, spelled with one o, is overlay-only and OpenCode-only on opencode-go/mimo-v2.6-flash. Its prompt is a byte copy of the base orchestrator prompt. grokestrator and ergo-orchestrator stay as they are.
+- Consequences: the installed OpenCode orchestrator is deepseek-v4.1-flash. glm-5.3-flash stays on the rotation list only. MDU-80 is the next queue head. MDU-78 stays behind MDU-80.

@@ -237,8 +237,8 @@ OPENCODE_JSON = REPO_ROOT / "opencode.json"
 def test_orchestrator_model_repointed():
     config = json.loads(OPENCODE_JSON.read_text(encoding="utf-8"))
     orch = config["agents"]["orchestrator"]
-    assert orch["model"] == "opencode-go/glm-5.3-flash"
-    assert "(Go mid, glm-5.3-flash)" in orch["description"]
+    assert orch["model"] == "opencode-go/deepseek-v4.1-flash"
+    assert "(Go budget, deepseek-v4.1-flash)" in orch["description"]
 
 
 def test_other_mimo_rows_untouched():

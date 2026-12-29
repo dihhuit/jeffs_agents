@@ -1,7 +1,7 @@
 ---
 type: project
 created: 2026-10-27T13:24:20Z
-updated: 2026-12-04T13:40:00Z
+updated: 2026-12-29T15:51:49Z
 ---
 
 # Project facts — open-agent-definitions (base agent-team repo)
@@ -179,3 +179,6 @@ updated: 2026-12-04T13:40:00Z
 - "Authorization header is missing" on bedrock-runtime = the AWS_BEARER_TOKEN_BEDROCK var is absent from the opencode SERVER process env ({env:...} expands in the server; empty ref → header omitted → Bedrock 401 access_denied). Triage: check /proc/<opencode serve --service pid>/environ; never print the value.
 - Env delivery gotchas confirmed live: a long-lived opencode client process tree (parent spawned before the bashrc token line) propagates its stale env to every later-spawned serve process; fresh `env -i bash -ic` DOES load the var (bashrc line works). Token file ~/.aws/ergo-bearer-token hardened to 600 this run.
 - Ergo endpoint liveness probe (no config needed): curl POST bedrock-runtime.<region>.amazonaws.com/openai/v1/chat/completions with the bearer token from the file → HTTP 200 proves key+IAM+region independent of opencode. Ergo burns tokens on reasoning first; max_tokens below ~30 returns empty content with finish_reason=length.
+
+## 2026-12-29 (mdu-79)
+- OpenCode orchestrator primary is opencode-go/deepseek-v4.1-flash since MDU-79 (user ruling 2026-12-18). Overlay experiment clone mimorchestrator is OpenCode-only on opencode-go/mimo-v2.6-flash. glm-5.3-flash remains on the rotation list and is not the orchestrator.
